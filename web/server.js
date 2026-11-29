@@ -2859,16 +2859,6 @@ app.get('/api/modifiers', (req, res) => {
   res.json({ success: true, modifiers: filtered });
 });
 
-// Download .mcpack Bedrock Loader for Android/iOS/Windows local worlds
-app.get('/api/bedrock/loader.mcpack', (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  const mcpackPath = path.join(MODIFIERS_DIR, 'FPixelBedrockLoader.mcpack');
-  if (!fs.existsSync(mcpackPath)) {
-    return res.status(404).json({ error: 'FPixelBedrockLoader.mcpack niet gevonden.' });
-  }
-  res.download(mcpackPath, 'FPixelBedrockLoader.mcpack');
-});
-
 // Download .fpmod package (used by Local Client Mod & developers)
 app.get('/api/modifiers/:id/download', (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
