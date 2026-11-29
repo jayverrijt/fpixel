@@ -63,6 +63,18 @@ jobs:
           path: client-mod/build/libs/fpixel-loader-*.jar
           retention-days: 7
 
+      - name: Package & Upload FPixel Bedrock Loader (.mcpack)
+        run: |
+          cd bedrock-loader
+          zip -q -r ../FPixelBedrockLoader.mcpack manifest.json scripts/
+
+      - name: Upload FPixel Bedrock Loader Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FPixelBedrockLoader-mcpack
+          path: FPixelBedrockLoader.mcpack
+          retention-days: 7
+
   deploy:
     name: Backup & Deploy to Production
     needs: build
