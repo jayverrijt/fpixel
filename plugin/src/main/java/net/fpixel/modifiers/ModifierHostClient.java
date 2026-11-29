@@ -23,11 +23,16 @@ public class ModifierHostClient {
         String getBlock(String worldId, int x, int y, int z);
     }
 
+    public interface ChunkQueryHandler {
+        String getChunkNonAir(String worldId, int chunkX, int chunkZ, int minY, int maxY);
+    }
+
     private final Logger logger;
     private final File hostDll;
     private final Gson gson = new Gson();
     private final Map<String, CompletableFuture<JsonObject>> pending = new ConcurrentHashMap<>();
     private final BlockQueryHandler blockQueryHandler;
+    private final ChunkQueryHandler chunkQueryHandler;
     private final Consumer<String> logConsumer;
 
     private Process process;
@@ -36,9 +41,14 @@ public class ModifierHostClient {
     private volatile boolean running = false;
 
     public ModifierHostClient(Logger logger, File hostDll, BlockQueryHandler blockQueryHandler, Consumer<String> logConsumer) {
+        this(logger, hostDll, blockQueryHandler, null, logConsumer);
+    }
+
+    public ModifierHostClient(Logger logger, File hostDll, BlockQueryHandler blockQueryHandler, ChunkQueryHandler chunkQueryHandler, Consumer<String> logConsumer) {
         this.logger = logger;
         this.hostDll = hostDll;
         this.blockQueryHandler = blockQueryHandler;
+        this.chunkQueryHandler = chunkQueryHandler;
         this.logConsumer = logConsumer;
     }
 
@@ -208,6 +218,12 @@ public class ModifierHostClient {
             int y = msg.get("y").getAsInt();
             int z = msg.get("z").getAsInt();
             result = blockQueryHandler.getBlock(worldId, x, y, z);
+        } else if ("getChunkNonAir".equals(method) && chunkQueryHandler != null) {
+            int cx = msg.get("chunkX").getAsInt();
+            int cz = msg.get("chunkZ").getAsInt();
+            int minY = msg.get("minY").getAsInt();
+            int maxY = msg.get("maxY").getAsInt();
+            result = chunkQueryHandler.getChunkNonAir(worldId, cx, cz, minY, maxY);
         }
 
         JsonObject reply = new JsonObject();

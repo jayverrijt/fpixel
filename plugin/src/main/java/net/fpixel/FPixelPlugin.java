@@ -201,7 +201,7 @@ public class FPixelPlugin extends JavaPlugin {
         getCommand("bugreport").setTabCompleter(bugReportCmd);
 
         net.fpixel.commands.ModifierCommand modCmd = new net.fpixel.commands.ModifierCommand(this);
-        if (getCommand("mod") != null) getCommand("mod").setExecutor(modCmd);
+        if (getCommand("frun") != null) getCommand("frun").setExecutor(modCmd);
         if (getCommand("modifiers") != null) getCommand("modifiers").setExecutor(modCmd);
 
         // 5. Build Grand Hub and 30 Minigame Maps (10 per game)

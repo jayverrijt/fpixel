@@ -9,6 +9,7 @@ public sealed class HostContext : IModifierContext, IWorldApi, IPlayerApi, IModi
     private readonly Action<HostAction> _enqueueAction;
     private readonly Action<string, string, string, string> _logAction;
     private readonly Func<string, string, int, int, int, Task<string>> _getBlockFunc;
+    private readonly Func<string, int, int, int, int, Task<Dictionary<(int X, int Y, int Z), string>>> _getChunkFunc;
     private readonly string _storageFile;
     private readonly ConcurrentDictionary<string, string> _storageData = new();
 
@@ -25,13 +26,15 @@ public sealed class HostContext : IModifierContext, IWorldApi, IPlayerApi, IModi
         string storageDir,
         Action<HostAction> enqueueAction,
         Action<string, string, string, string> logAction,
-        Func<string, string, int, int, int, Task<string>> getBlockFunc)
+        Func<string, string, int, int, int, Task<string>> getBlockFunc,
+        Func<string, int, int, int, int, Task<Dictionary<(int X, int Y, int Z), string>>> getChunkFunc)
     {
         WorldId = worldId;
         ModifierId = modifierId;
         _enqueueAction = enqueueAction;
         _logAction = logAction;
         _getBlockFunc = getBlockFunc;
+        _getChunkFunc = getChunkFunc;
 
         Directory.CreateDirectory(storageDir);
         _storageFile = Path.Combine(storageDir, $"{Sanitize(worldId)}_{Sanitize(modifierId)}.json");
@@ -85,6 +88,9 @@ public sealed class HostContext : IModifierContext, IWorldApi, IPlayerApi, IModi
 
     public Task<string> GetBlockAsync(int x, int y, int z) =>
         _getBlockFunc(WorldId, ModifierId, x, y, z);
+
+    public Task<Dictionary<(int X, int Y, int Z), string>> GetChunkNonAirBlocksAsync(int chunkX, int chunkZ, int minY, int maxY) =>
+        _getChunkFunc(WorldId, chunkX, chunkZ, minY, maxY);
 
     public void SpawnEntity(double x, double y, double z, string entityType) =>
         Emit("spawnEntity", new() { ["x"] = x, ["y"] = y, ["z"] = z, ["entityType"] = entityType });

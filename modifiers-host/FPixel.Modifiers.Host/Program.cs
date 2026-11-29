@@ -241,7 +241,8 @@ public static class Program
             storageDir,
             action => CurrentActions.Value?.Add(action),
             EmitLog,
-            QueryBlockAsync
+            QueryBlockAsync,
+            QueryChunkNonAirAsync
         );
 
         instance.OnEnable(hostContext);
@@ -410,6 +411,53 @@ public static class Program
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
         cts.Token.Register(() => tcs.TrySetResult("minecraft:air"));
         return await tcs.Task;
+    }
+
+    private static async Task<Dictionary<(int X, int Y, int Z), string>> QueryChunkNonAirAsync(string worldId, int chunkX, int chunkZ, int minY, int maxY)
+    {
+        string queryId = Guid.NewGuid().ToString("N");
+        var tcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        PendingQueries[queryId] = tcs;
+
+        var msg = JsonSerializer.Serialize(new
+        {
+            type = "query",
+            requestId = queryId,
+            worldId,
+            method = "getChunkNonAir",
+            chunkX,
+            chunkZ,
+            minY,
+            maxY
+        });
+
+        lock (WriteLock)
+        {
+            Console.Out.WriteLine(msg);
+            Console.Out.Flush();
+        }
+
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        cts.Token.Register(() => tcs.TrySetResult(string.Empty));
+        string raw = await tcs.Task;
+
+        var map = new Dictionary<(int X, int Y, int Z), string>();
+        if (string.IsNullOrWhiteSpace(raw)) return map;
+
+        foreach (string entry in raw.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int eq = entry.IndexOf('=');
+            if (eq <= 0) continue;
+            string[] coords = entry.Substring(0, eq).Split(',');
+            if (coords.Length != 3) continue;
+            if (int.TryParse(coords[0], out int x) &&
+                int.TryParse(coords[1], out int y) &&
+                int.TryParse(coords[2], out int z))
+            {
+                map[(x, y, z)] = entry.Substring(eq + 1);
+            }
+        }
+        return map;
     }
 
     private static void TryDisable(LoadedModifier mod)

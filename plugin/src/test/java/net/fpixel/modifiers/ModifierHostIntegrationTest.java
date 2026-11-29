@@ -95,6 +95,7 @@ class ModifierHostIntegrationTest {
                 Logger.getLogger("FillTest"),
                 hostDll,
                 (worldId, x, y, z) -> "minecraft:air",
+                (worldId, cx, cz, minY, maxY) -> "",
                 msg -> {}
         );
 

@@ -87,9 +87,9 @@ commands:
   bugreport:
     description: Report a bug, broken feature, or issue with coordinates and minigame tracking
     aliases: [reportbug, bug, report]
-  mod:
-    description: Run a C# modifier command in your current world
-    aliases: [modcmd]
+  frun:
+    description: Universal FPixel modifier command (/frun fill, /frun empty, /frun undo, etc.)
+    aliases: [mod, modcmd]
   modifiers:
     description: Manage C# game modifiers installed in your world
     aliases: [mods, worldmods]

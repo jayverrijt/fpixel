@@ -79,24 +79,26 @@ public class FPixelClientMod implements ModInitializer, ClientModInitializer {
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            dispatcher.register(Commands.literal("mod")
-                    .then(Commands.argument("sub", StringArgumentType.word())
-                            .executes(ctx -> {
-                                ServerPlayer sp = ctx.getSource().getPlayer();
-                                if (sp != null) {
-                                    modifierManager.dispatchCommand(sp, StringArgumentType.getString(ctx, "sub"), new String[0]);
-                                }
-                                return 1;
-                            })
-                            .then(Commands.argument("args", StringArgumentType.greedyString())
-                                    .executes(ctx -> {
-                                        ServerPlayer sp = ctx.getSource().getPlayer();
-                                        if (sp != null) {
-                                            String[] args = StringArgumentType.getString(ctx, "args").split("\\s+");
-                                            modifierManager.dispatchCommand(sp, StringArgumentType.getString(ctx, "sub"), args);
-                                        }
-                                        return 1;
-                                    }))));
+            for (String alias : new String[]{"frun", "mod"}) {
+                dispatcher.register(Commands.literal(alias)
+                        .then(Commands.argument("sub", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    ServerPlayer sp = ctx.getSource().getPlayer();
+                                    if (sp != null) {
+                                        modifierManager.dispatchCommand(sp, StringArgumentType.getString(ctx, "sub"), new String[0]);
+                                    }
+                                    return 1;
+                                })
+                                .then(Commands.argument("args", StringArgumentType.greedyString())
+                                        .executes(ctx -> {
+                                            ServerPlayer sp = ctx.getSource().getPlayer();
+                                            if (sp != null) {
+                                                String[] args = StringArgumentType.getString(ctx, "args").split("\\s+");
+                                                modifierManager.dispatchCommand(sp, StringArgumentType.getString(ctx, "sub"), args);
+                                            }
+                                            return 1;
+                                        }))));
+            }
         });
     }
 
@@ -128,18 +130,20 @@ public class FPixelClientMod implements ModInitializer, ClientModInitializer {
                 modifierManager.dispatchClientJoin());
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(ClientCommands.literal("fpixelclient")
-                    .then(ClientCommands.argument("sub", StringArgumentType.word())
-                            .executes(ctx -> {
-                                modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), new String[0]);
-                                return 1;
-                            })
-                            .then(ClientCommands.argument("args", StringArgumentType.greedyString())
-                                    .executes(ctx -> {
-                                        String[] args = StringArgumentType.getString(ctx, "args").split("\\s+");
-                                        modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), args);
-                                        return 1;
-                                    }))));
+            for (String alias : new String[]{"fpixelclient", "frun"}) {
+                dispatcher.register(ClientCommands.literal(alias)
+                        .then(ClientCommands.argument("sub", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), new String[0]);
+                                    return 1;
+                                })
+                                .then(ClientCommands.argument("args", StringArgumentType.greedyString())
+                                        .executes(ctx -> {
+                                            String[] args = StringArgumentType.getString(ctx, "args").split("\\s+");
+                                            modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), args);
+                                            return 1;
+                                        }))));
+            }
         });
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {

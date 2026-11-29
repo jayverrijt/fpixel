@@ -28,132 +28,205 @@ public sealed class FPixelFillModifier : FPixelModifierBase
 
     private void HandleFill(PlayerInfo player, string[] args)
     {
-        if (args.Length < 2)
-        {
-            Context.Players.SendMessage(player.Uuid, "§c§lCHUNK §8» §cGebruik: §e/mod fill <startY> <endY> [blok] [all|safe]");
-            return;
-        }
-
         int playerY = (int)Math.Floor(player.Location.Y);
-        if (!TryParseY(args[0], playerY, out int fromY) || !TryParseY(args[1], playerY, out int toY))
+        int argIdx = 0;
+
+        int fromY = playerY - 1;
+        int toY = playerY - 1;
+
+        if (args.Length >= 2 && TryParseY(args[0], playerY, out int parsedFrom) && TryParseY(args[1], playerY, out int parsedTo))
         {
-            Context.Players.SendMessage(player.Uuid, "§c§lCHUNK §8» §cOngeldige Y-waarden! Gebruik getallen of ~ (bijv. ~ ~-1)");
-            return;
+            fromY = parsedFrom;
+            toY = parsedTo;
+            argIdx = 2;
+        }
+        else if (args.Length >= 1 && TryParseY(args[0], playerY, out int singleY))
+        {
+            fromY = singleY;
+            toY = singleY;
+            argIdx = 1;
         }
 
         int minY = Math.Max(-64, Math.Min(fromY, toY));
         int maxY = Math.Min(319, Math.Max(fromY, toY));
-        if (maxY - minY > 32)
-        {
-            Context.Players.SendMessage(player.Uuid, "§c§lCHUNK §8» §cMaximaal 32 lagen per keer toegestaan.");
-            return;
-        }
 
-        string material = args.Length >= 3 ? NormalizeBlockId(args[2]) : "minecraft:stone";
-        string mode = args.Length >= 4 ? args[3].ToLowerInvariant() : "all";
-        bool safeMode = mode == "safe";
+        string material = "minecraft:stone";
+        string mode = "all";
+
+        for (int i = argIdx; i < args.Length; i++)
+        {
+            string a = args[i].ToLowerInvariant();
+            if (a is "all" or "safe" or "oneside")
+            {
+                mode = a;
+            }
+            else
+            {
+                material = NormalizeBlockId(args[i]);
+            }
+        }
 
         int chunkX = (int)Math.Floor(player.Location.X) >> 4;
         int chunkZ = (int)Math.Floor(player.Location.Z) >> 4;
         int minX = chunkX << 4;
+        int maxX = minX + 15;
         int minZ = chunkZ << 4;
+        int maxZ = minZ + 15;
+
+        var nonAir = Context.World.GetChunkNonAirBlocksAsync(chunkX, chunkZ, minY, maxY).GetAwaiter().GetResult();
+        string GetBlock(int x, int y, int z) =>
+            nonAir.TryGetValue((x, y, z), out var b) ? b : "minecraft:air";
 
         var snapshots = new List<SavedBlock>();
         int count = 0;
         int skipped = 0;
 
-        for (int x = minX; x < minX + 16; x++)
+        if (mode == "oneside")
         {
-            for (int z = minZ; z < minZ + 16; z++)
+            int seedX = Math.Max(minX, Math.Min(maxX, (int)Math.Floor(player.Location.X)));
+            int seedZ = Math.Max(minZ, Math.Min(maxZ, (int)Math.Floor(player.Location.Z)));
+
+            for (int y = minY; y <= maxY; y++)
             {
-                for (int y = minY; y <= maxY; y++)
+                int startX = seedX;
+                int startZ = seedZ;
+                if (!IsReplaceable(GetBlock(startX, y, startZ)))
                 {
-                    string current = Context.World.GetBlockAsync(x, y, z).GetAwaiter().GetResult();
-                    if (current.Equals("minecraft:bedrock", StringComparison.OrdinalIgnoreCase)) continue;
-
-                    if (safeMode && !IsReplaceable(current))
+                    bool found = false;
+                    for (int r = 1; r <= 3 && !found; r++)
                     {
-                        skipped++;
-                        continue;
+                        for (int dx = -r; dx <= r && !found; dx++)
+                        for (int dz = -r; dz <= r && !found; dz++)
+                        {
+                            int cx = seedX + dx, cz = seedZ + dz;
+                            if (cx < minX || cx > maxX || cz < minZ || cz > maxZ) continue;
+                            if (IsReplaceable(GetBlock(cx, y, cz)))
+                            {
+                                startX = cx;
+                                startZ = cz;
+                                found = true;
+                            }
+                        }
                     }
+                    if (!found) continue;
+                }
 
+                var visited = new HashSet<(int, int)>();
+                var queue = new Queue<(int X, int Z)>();
+                visited.Add((startX, startZ));
+                queue.Enqueue((startX, startZ));
+
+                while (queue.Count > 0)
+                {
+                    var (cx, cz) = queue.Dequeue();
+                    string current = GetBlock(cx, y, cz);
+                    if (current.Equals("minecraft:bedrock", StringComparison.OrdinalIgnoreCase)) continue;
                     if (!current.Equals(material, StringComparison.OrdinalIgnoreCase))
                     {
-                        snapshots.Add(new SavedBlock(x, y, z, current));
-                        Context.World.SetBlock(x, y, z, material);
+                        snapshots.Add(new SavedBlock(cx, y, cz, current));
+                        Context.World.SetBlock(cx, y, cz, material);
                         count++;
+                    }
+
+                    foreach (var (nx, nz) in new[] { (cx + 1, cz), (cx - 1, cz), (cx, cz + 1), (cx, cz - 1) })
+                    {
+                        if (nx < minX || nx > maxX || nz < minZ || nz > maxZ) continue;
+                        if (!visited.Add((nx, nz))) continue;
+                        if (IsReplaceable(GetBlock(nx, y, nz)))
+                        {
+                            queue.Enqueue((nx, nz));
+                        }
                     }
                 }
             }
         }
-
-        _undoHistory[player.Uuid] = snapshots;
-        Context.Players.SendMessage(player.Uuid, $"§a§lCHUNK §8» §aChunk [{chunkX}, {chunkZ}] gevuld met §e{material}§a!");
-        Context.Players.SendMessage(player.Uuid, $"§7» §f{count} §7blokken geplaatst (Y={minY}..{maxY})" + (safeMode ? $" §8| §e{skipped} behouden" : ""));
-        Context.Players.SendMessage(player.Uuid, "§7» §eTyp §6/mod undo §eom dit ongedaan te maken.");
-        Context.Players.PlaySound(player.Uuid, "minecraft:entity.player.levelup", 1.0f, 1.2f);
-    }
-
-    private void HandleEmpty(PlayerInfo player, string[] args)
-    {
-        if (args.Length < 2)
+        else
         {
-            Context.Players.SendMessage(player.Uuid, "§c§lCHUNK §8» §cGebruik: §e/mod empty <startY> <endY> [all|liquid]");
-            return;
-        }
-
-        int playerY = (int)Math.Floor(player.Location.Y);
-        if (!TryParseY(args[0], playerY, out int fromY) || !TryParseY(args[1], playerY, out int toY))
-        {
-            Context.Players.SendMessage(player.Uuid, "§c§lCHUNK §8» §cOngeldige Y-waarden!");
-            return;
-        }
-
-        int minY = Math.Max(-64, Math.Min(fromY, toY));
-        int maxY = Math.Min(319, Math.Max(fromY, toY));
-        if (maxY - minY > 32)
-        {
-            Context.Players.SendMessage(player.Uuid, "§c§lCHUNK §8» §cMaximaal 32 lagen per keer toegestaan.");
-            return;
-        }
-
-        bool liquidOnly = args.Length >= 3 && args[2].Equals("liquid", StringComparison.OrdinalIgnoreCase);
-
-        int chunkX = (int)Math.Floor(player.Location.X) >> 4;
-        int chunkZ = (int)Math.Floor(player.Location.Z) >> 4;
-        int minX = chunkX << 4;
-        int minZ = chunkZ << 4;
-
-        var snapshots = new List<SavedBlock>();
-        int count = 0;
-
-        for (int x = minX; x < minX + 16; x++)
-        {
-            for (int z = minZ; z < minZ + 16; z++)
+            bool safeMode = mode == "safe";
+            for (int x = minX; x <= maxX; x++)
+            for (int z = minZ; z <= maxZ; z++)
+            for (int y = minY; y <= maxY; y++)
             {
-                for (int y = minY; y <= maxY; y++)
+                string current = GetBlock(x, y, z);
+                if (current.Equals("minecraft:bedrock", StringComparison.OrdinalIgnoreCase)) continue;
+
+                if (safeMode && !IsReplaceable(current))
                 {
-                    string current = Context.World.GetBlockAsync(x, y, z).GetAwaiter().GetResult();
-                    if (current.Equals("minecraft:bedrock", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (current.Equals("minecraft:air", StringComparison.OrdinalIgnoreCase)) continue;
+                    skipped++;
+                    continue;
+                }
 
-                    if (liquidOnly &&
-                        !current.Equals("minecraft:water", StringComparison.OrdinalIgnoreCase) &&
-                        !current.Equals("minecraft:lava", StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
+                if (!current.Equals(material, StringComparison.OrdinalIgnoreCase))
+                {
                     snapshots.Add(new SavedBlock(x, y, z, current));
-                    Context.World.SetBlock(x, y, z, "minecraft:air");
+                    Context.World.SetBlock(x, y, z, material);
                     count++;
                 }
             }
         }
 
         _undoHistory[player.Uuid] = snapshots;
+        Context.Players.SendMessage(player.Uuid, $"§a§lCHUNK §8» §aChunk [{chunkX}, {chunkZ}] gevuld met §e{material}§a (§b{mode}§a)!");
+        Context.Players.SendMessage(player.Uuid, $"§7» §f{count} §7blokken geplaatst (Y={minY}..{maxY})" + (skipped > 0 ? $" §8| §e{skipped} behouden" : ""));
+        Context.Players.SendMessage(player.Uuid, "§7» §eTyp §6/frun undo §eom dit ongedaan te maken.");
+        Context.Players.PlaySound(player.Uuid, "minecraft:entity.player.levelup", 1.0f, 1.2f);
+    }
+
+    private void HandleEmpty(PlayerInfo player, string[] args)
+    {
+        int playerY = (int)Math.Floor(player.Location.Y);
+        int argIdx = 0;
+
+        int fromY = -64;
+        int toY = 319;
+
+        if (args.Length >= 2 && TryParseY(args[0], playerY, out int parsedFrom) && TryParseY(args[1], playerY, out int parsedTo))
+        {
+            fromY = parsedFrom;
+            toY = parsedTo;
+            argIdx = 2;
+        }
+        else if (args.Length >= 1 && TryParseY(args[0], playerY, out int singleY))
+        {
+            fromY = singleY;
+            toY = singleY;
+            argIdx = 1;
+        }
+
+        int minY = Math.Max(-64, Math.Min(fromY, toY));
+        int maxY = Math.Min(319, Math.Max(fromY, toY));
+
+        string mode = argIdx < args.Length ? args[argIdx].ToLowerInvariant() : "all";
+        bool liquidOnly = mode == "liquid";
+
+        int chunkX = (int)Math.Floor(player.Location.X) >> 4;
+        int chunkZ = (int)Math.Floor(player.Location.Z) >> 4;
+
+        var nonAir = Context.World.GetChunkNonAirBlocksAsync(chunkX, chunkZ, minY, maxY).GetAwaiter().GetResult();
+        var snapshots = new List<SavedBlock>();
+        int count = 0;
+
+        foreach (var kv in nonAir)
+        {
+            var (x, y, z) = kv.Key;
+            string current = kv.Value;
+            if (current.Equals("minecraft:bedrock", StringComparison.OrdinalIgnoreCase)) continue;
+
+            if (liquidOnly &&
+                !current.Equals("minecraft:water", StringComparison.OrdinalIgnoreCase) &&
+                !current.Equals("minecraft:lava", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            snapshots.Add(new SavedBlock(x, y, z, current));
+            Context.World.SetBlock(x, y, z, "minecraft:air");
+            count++;
+        }
+
+        _undoHistory[player.Uuid] = snapshots;
         Context.Players.SendMessage(player.Uuid, $"§a§lCHUNK §8» §aChunk [{chunkX}, {chunkZ}] leeggemaakt ({count} blokken verwijderd, Y={minY}..{maxY})!");
-        Context.Players.SendMessage(player.Uuid, "§7» §eTyp §6/mod undo §eom dit ongedaan te maken.");
+        Context.Players.SendMessage(player.Uuid, "§7» §eTyp §6/frun undo §eom dit ongedaan te maken.");
         Context.Players.PlaySound(player.Uuid, "minecraft:entity.generic.explode", 0.5f, 1.4f);
     }
 
@@ -186,7 +259,7 @@ public sealed class FPixelFillModifier : FPixelModifierBase
             {
                 new("fill_stone_floor", "Fill Stone Floor (Y-1)", "minecraft:stone", "Vult 1 laag onder je met Stone"),
                 new("fill_grass_floor", "Fill Grass Floor (Y-1)", "minecraft:grass_block", "Vult 1 laag onder je met Grass"),
-                new("empty_above", "Empty Chunk (Y..Y+8)", "minecraft:barrier", "Maakt 8 lagen boven je leeg"),
+                new("empty_chunk", "Empty Hele Chunk", "minecraft:barrier", "Maakt de volledige chunk leeg"),
                 new("undo_last", "Undo Laatste Actie", "minecraft:arrow", "Herstelt de vorige fill/empty")
             }
         };
@@ -200,13 +273,13 @@ public sealed class FPixelFillModifier : FPixelModifierBase
         switch (e.SelectedButtonId)
         {
             case "fill_stone_floor":
-                HandleFill(e.Player, new[] { "~-1", "~-1", "stone", "all" });
+                HandleFill(e.Player, new[] { "stone", "all" });
                 break;
             case "fill_grass_floor":
-                HandleFill(e.Player, new[] { "~-1", "~-1", "grass_block", "all" });
+                HandleFill(e.Player, new[] { "grass_block", "all" });
                 break;
-            case "empty_above":
-                HandleEmpty(e.Player, new[] { "~", "~8", "all" });
+            case "empty_chunk":
+                HandleEmpty(e.Player, Array.Empty<string>());
                 break;
             case "undo_last":
                 HandleUndo(e.Player);

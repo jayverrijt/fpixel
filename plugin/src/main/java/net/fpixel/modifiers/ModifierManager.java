@@ -100,6 +100,7 @@ public class ModifierManager implements Listener {
                 plugin.getLogger(),
                 hostDll,
                 this::handleBlockQuery,
+                this::handleChunkQuery,
                 msg -> plugin.getLogger().info("[C# Modifier] " + msg)
         );
         hostClient.start();
@@ -230,6 +231,43 @@ public class ModifierManager implements Listener {
             ).get(2, TimeUnit.SECONDS);
         } catch (Exception e) {
             return "minecraft:air";
+        }
+    }
+
+    private String handleChunkQuery(String worldId, int chunkX, int chunkZ, int minY, int maxY) {
+        if (plugin.getPlayerWorldManager() == null) return "";
+        PlayerWorld pw = plugin.getPlayerWorldManager().getWorld(worldId);
+        if (pw == null) return "";
+        World w = plugin.getPlayerWorldManager().getOverworld(pw);
+        if (w == null) return "";
+
+        java.util.concurrent.Callable<String> task = () -> {
+            StringBuilder sb = new StringBuilder();
+            int clampedMin = Math.max(w.getMinHeight(), minY);
+            int clampedMax = Math.min(w.getMaxHeight() - 1, maxY);
+            int minX = chunkX << 4;
+            int minZ = chunkZ << 4;
+            for (int x = minX; x < minX + 16; x++) {
+                for (int z = minZ; z < minZ + 16; z++) {
+                    for (int y = clampedMin; y <= clampedMax; y++) {
+                        Material mat = w.getBlockAt(x, y, z).getType();
+                        if (!mat.isAir()) {
+                            sb.append(x).append(',').append(y).append(',').append(z)
+                                    .append("=minecraft:").append(mat.name().toLowerCase()).append(';');
+                        }
+                    }
+                }
+            }
+            return sb.toString();
+        };
+
+        if (Bukkit.isPrimaryThread()) {
+            try { return task.call(); } catch (Exception e) { return ""; }
+        }
+        try {
+            return Bukkit.getScheduler().callSyncMethod(plugin, task).get(5, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return "";
         }
     }
 

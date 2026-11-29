@@ -75,7 +75,7 @@ public class LocalModifierManager {
         }
 
         File hostDll = findHostDll(gameDir);
-        this.hostClient = new LocalModifierHostClient(logger, hostDll, this::handleBlockQuery);
+        this.hostClient = new LocalModifierHostClient(logger, hostDll, this::handleBlockQuery, this::handleChunkQuery);
         if (this.hostClient.start()) {
             for (String modId : getClientInstanceModifiers()) {
                 loadIntoHost(CLIENT_INSTANCE_ID, modId);
@@ -499,6 +499,41 @@ public class LocalModifierManager {
             ).get(2, TimeUnit.SECONDS);
         } catch (Exception e) {
             return "minecraft:air";
+        }
+    }
+
+    private String handleChunkQuery(String worldId, int chunkX, int chunkZ, int minY, int maxY) {
+        if (activeServer == null) return "";
+        ServerLevel world = activeServer.overworld();
+        if (world == null) return "";
+
+        java.util.function.Supplier<String> task = () -> {
+            StringBuilder sb = new StringBuilder();
+            int clampedMin = Math.max(world.getMinY(), minY);
+            int clampedMax = Math.min(world.getMaxY(), maxY);
+            int minX = chunkX << 4;
+            int minZ = chunkZ << 4;
+            for (int x = minX; x < minX + 16; x++) {
+                for (int z = minZ; z < minZ + 16; z++) {
+                    for (int y = clampedMin; y <= clampedMax; y++) {
+                        var state = world.getBlockState(new BlockPos(x, y, z));
+                        if (!state.isAir()) {
+                            sb.append(x).append(',').append(y).append(',').append(z)
+                                    .append('=').append(BuiltInRegistries.BLOCK.getKey(state.getBlock())).append(';');
+                        }
+                    }
+                }
+            }
+            return sb.toString();
+        };
+
+        if (activeServer.isSameThread()) {
+            return task.get();
+        }
+        try {
+            return activeServer.submit(task).get(5, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return "";
         }
     }
 

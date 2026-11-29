@@ -49,9 +49,9 @@ public class ModifierCommand implements CommandExecutor, Listener {
             return true;
         }
 
-        if (command.getName().equalsIgnoreCase("mod")) {
+        if (command.getName().equalsIgnoreCase("frun") || command.getName().equalsIgnoreCase("mod")) {
             if (args.length == 0) {
-                player.sendMessage(ChatUtil.colorize("§eGebruik: §f/mod <commando> [args] §7of §f/modifiers §7om modifiers te beheren."));
+                player.sendMessage(ChatUtil.colorize("§eGebruik: §f/frun <commando> [args] §7(bijv. §f/frun fill§7, §f/frun empty§7) of §f/modifiers"));
                 return true;
             }
             String sub = args[0];

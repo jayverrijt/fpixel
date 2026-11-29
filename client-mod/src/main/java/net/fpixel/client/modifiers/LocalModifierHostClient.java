@@ -22,21 +22,27 @@ public class LocalModifierHostClient {
         String getBlock(String worldId, int x, int y, int z);
     }
 
+    public interface ChunkQueryHandler {
+        String getChunkNonAir(String worldId, int chunkX, int chunkZ, int minY, int maxY);
+    }
+
     private final Logger logger;
     private final File hostDll;
     private final Gson gson = new Gson();
     private final Map<String, CompletableFuture<JsonObject>> pending = new ConcurrentHashMap<>();
     private final BlockQueryHandler blockQueryHandler;
+    private final ChunkQueryHandler chunkQueryHandler;
 
     private Process process;
     private BufferedWriter writer;
     private Thread readerThread;
     private volatile boolean running = false;
 
-    public LocalModifierHostClient(Logger logger, File hostDll, BlockQueryHandler blockQueryHandler) {
+    public LocalModifierHostClient(Logger logger, File hostDll, BlockQueryHandler blockQueryHandler, ChunkQueryHandler chunkQueryHandler) {
         this.logger = logger;
         this.hostDll = hostDll;
         this.blockQueryHandler = blockQueryHandler;
+        this.chunkQueryHandler = chunkQueryHandler;
     }
 
     public synchronized boolean start() {
@@ -184,6 +190,8 @@ public class LocalModifierHostClient {
         String result = "minecraft:air";
         if ("getBlock".equals(method) && blockQueryHandler != null) {
             result = blockQueryHandler.getBlock(worldId, msg.get("x").getAsInt(), msg.get("y").getAsInt(), msg.get("z").getAsInt());
+        } else if ("getChunkNonAir".equals(method) && chunkQueryHandler != null) {
+            result = chunkQueryHandler.getChunkNonAir(worldId, msg.get("chunkX").getAsInt(), msg.get("chunkZ").getAsInt(), msg.get("minY").getAsInt(), msg.get("maxY").getAsInt());
         }
         JsonObject reply = new JsonObject();
         reply.addProperty("type", "queryResult");

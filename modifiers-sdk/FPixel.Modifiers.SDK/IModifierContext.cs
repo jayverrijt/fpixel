@@ -19,6 +19,7 @@ public interface IWorldApi
     void SetBlock(int x, int y, int z, string blockType);
     void BreakBlockNaturally(int x, int y, int z, string? toolItem = null);
     Task<string> GetBlockAsync(int x, int y, int z);
+    Task<Dictionary<(int X, int Y, int Z), string>> GetChunkNonAirBlocksAsync(int chunkX, int chunkZ, int minY, int maxY);
     void SpawnEntity(double x, double y, double z, string entityType);
     void DropItem(double x, double y, double z, string itemType, int amount = 1);
     void StrikeLightning(double x, double y, double z, bool effectOnly = false);
