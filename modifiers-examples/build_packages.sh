@@ -56,7 +56,7 @@ for p in sys.argv[2:]:
         manifests.append(m)
 
 os.makedirs(os.path.dirname(reg_file), exist_ok=True)
-manifests.sort(key=lambda m: (0 if m.get('id') == 'fpixel-fill-command' else 1, m.get('name', '')))
+manifests.sort(key=lambda m: (0 if m.get('id') in ('fpixel-fill', 'fpixel-empty') else 1, m.get('name', '')))
 with open(reg_file, 'w', encoding='utf-8') as f:
     json.dump({"modifiers": manifests}, f, indent=2, ensure_ascii=False)
 print(f"Updated registry: {reg_file} ({len(manifests)} modifiers)")

@@ -1,0 +1,15 @@
+{
+  "id": "fpixel-empty",
+  "name": "FPixel Empty Command",
+  "version": "1.0.0",
+  "author": "Jay_V0",
+  "description": "Chunk empty modifier: /frun empty [startY endY] [all|liquid] & /frun undo. Zonder Y-waarden wordt de hele chunk geleegd!",
+  "entryAssembly": "FPixelEmpty.dll",
+  "entryType": "FPixel.Modifiers.FPixelEmpty.FPixelEmptyModifier",
+  "bedrockCompatible": true,
+  "javaCompatible": true,
+  "categories": ["Builder", "WorldEdit", "Official"],
+  "scope": "both",
+  "targetVersion": "26.3",
+  "minSdkVersion": "1.0.0"
+}

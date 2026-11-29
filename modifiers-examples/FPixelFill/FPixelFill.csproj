@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>FPixelFillCommand</AssemblyName>
+    <AssemblyName>FPixelFill</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\modifiers-sdk\FPixel.Modifiers.SDK\FPixel.Modifiers.SDK.csproj" Private="false" />

@@ -1,6 +1,6 @@
 using FPixel.Modifiers.SDK;
 
-namespace FPixel.Modifiers.FPixelFillCommand;
+namespace FPixel.Modifiers.FPixelFill;
 
 public sealed class FPixelFillModifier : FPixelModifierBase
 {
@@ -14,37 +14,26 @@ public sealed class FPixelFillModifier : FPixelModifierBase
             case "fill":
                 HandleFill(e.Player, e.Args);
                 break;
-            case "empty":
-                HandleEmpty(e.Player, e.Args);
-                break;
             case "undo":
                 HandleUndo(e.Player);
-                break;
-            case "fillmenu":
-                OpenFillMenu(e.Player);
                 break;
         }
     }
 
     private void HandleFill(PlayerInfo player, string[] args)
     {
-        int playerY = (int)Math.Floor(player.Location.Y);
-        int argIdx = 0;
-
-        int fromY = playerY - 1;
-        int toY = playerY - 1;
-
-        if (args.Length >= 2 && TryParseY(args[0], playerY, out int parsedFrom) && TryParseY(args[1], playerY, out int parsedTo))
+        // startY en endY zijn VERPLICHT: /frun fill <startY> <endY> [blok] [all|safe|oneside]
+        if (args.Length < 2)
         {
-            fromY = parsedFrom;
-            toY = parsedTo;
-            argIdx = 2;
+            Context.Players.SendMessage(player.Uuid, "§c§lCHUNK §8» §cGebruik: §e/frun fill <startY> <endY> [blok] [all|safe|oneside]");
+            return;
         }
-        else if (args.Length >= 1 && TryParseY(args[0], playerY, out int singleY))
+
+        int playerY = (int)Math.Floor(player.Location.Y);
+        if (!TryParseY(args[0], playerY, out int fromY) || !TryParseY(args[1], playerY, out int toY))
         {
-            fromY = singleY;
-            toY = singleY;
-            argIdx = 1;
+            Context.Players.SendMessage(player.Uuid, "§c§lCHUNK §8» §cOngeldige Y-waarden! startY en endY zijn verplicht (bijv. §e/frun fill 60 64 stone all§c).");
+            return;
         }
 
         int minY = Math.Max(-64, Math.Min(fromY, toY));
@@ -53,7 +42,7 @@ public sealed class FPixelFillModifier : FPixelModifierBase
         string material = "minecraft:stone";
         string mode = "all";
 
-        for (int i = argIdx; i < args.Length; i++)
+        for (int i = 2; i < args.Length; i++)
         {
             string a = args[i].ToLowerInvariant();
             if (a is "all" or "safe" or "oneside")
@@ -172,71 +161,9 @@ public sealed class FPixelFillModifier : FPixelModifierBase
         Context.Players.PlaySound(player.Uuid, "minecraft:entity.player.levelup", 1.0f, 1.2f);
     }
 
-    private void HandleEmpty(PlayerInfo player, string[] args)
-    {
-        int playerY = (int)Math.Floor(player.Location.Y);
-        int argIdx = 0;
-
-        int fromY = -64;
-        int toY = 319;
-
-        if (args.Length >= 2 && TryParseY(args[0], playerY, out int parsedFrom) && TryParseY(args[1], playerY, out int parsedTo))
-        {
-            fromY = parsedFrom;
-            toY = parsedTo;
-            argIdx = 2;
-        }
-        else if (args.Length >= 1 && TryParseY(args[0], playerY, out int singleY))
-        {
-            fromY = singleY;
-            toY = singleY;
-            argIdx = 1;
-        }
-
-        int minY = Math.Max(-64, Math.Min(fromY, toY));
-        int maxY = Math.Min(319, Math.Max(fromY, toY));
-
-        string mode = argIdx < args.Length ? args[argIdx].ToLowerInvariant() : "all";
-        bool liquidOnly = mode == "liquid";
-
-        int chunkX = (int)Math.Floor(player.Location.X) >> 4;
-        int chunkZ = (int)Math.Floor(player.Location.Z) >> 4;
-
-        var nonAir = Context.World.GetChunkNonAirBlocksAsync(chunkX, chunkZ, minY, maxY).GetAwaiter().GetResult();
-        var snapshots = new List<SavedBlock>();
-        int count = 0;
-
-        foreach (var kv in nonAir)
-        {
-            var (x, y, z) = kv.Key;
-            string current = kv.Value;
-            if (current.Equals("minecraft:bedrock", StringComparison.OrdinalIgnoreCase)) continue;
-
-            if (liquidOnly &&
-                !current.Equals("minecraft:water", StringComparison.OrdinalIgnoreCase) &&
-                !current.Equals("minecraft:lava", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            snapshots.Add(new SavedBlock(x, y, z, current));
-            Context.World.SetBlock(x, y, z, "minecraft:air");
-            count++;
-        }
-
-        _undoHistory[player.Uuid] = snapshots;
-        Context.Players.SendMessage(player.Uuid, $"§a§lCHUNK §8» §aChunk [{chunkX}, {chunkZ}] leeggemaakt ({count} blokken verwijderd, Y={minY}..{maxY})!");
-        Context.Players.SendMessage(player.Uuid, "§7» §eTyp §6/frun undo §eom dit ongedaan te maken.");
-        Context.Players.PlaySound(player.Uuid, "minecraft:entity.generic.explode", 0.5f, 1.4f);
-    }
-
     private void HandleUndo(PlayerInfo player)
     {
-        if (!_undoHistory.TryGetValue(player.Uuid, out var snapshots) || snapshots.Count == 0)
-        {
-            Context.Players.SendMessage(player.Uuid, "§c§lCHUNK §8» §cGeen eerdere actie gevonden om ongedaan te maken!");
-            return;
-        }
+        if (!_undoHistory.TryGetValue(player.Uuid, out var snapshots) || snapshots.Count == 0) return;
 
         _undoHistory.Remove(player.Uuid);
         foreach (var snap in snapshots)
@@ -244,47 +171,8 @@ public sealed class FPixelFillModifier : FPixelModifierBase
             Context.World.SetBlock(snap.X, snap.Y, snap.Z, snap.BlockType);
         }
 
-        Context.Players.SendMessage(player.Uuid, $"§a§lCHUNK §8» §aLaatste chunk actie hersteld! §7({snapshots.Count} blokken)");
+        Context.Players.SendMessage(player.Uuid, $"§a§lCHUNK §8» §aFill ongedaan gemaakt! §7({snapshots.Count} blokken hersteld)");
         Context.Players.PlaySound(player.Uuid, "minecraft:block.anvil.use", 1.0f, 1.2f);
-    }
-
-    private void OpenFillMenu(PlayerInfo player)
-    {
-        var form = new FormDefinition
-        {
-            FormId = "fpixel_fill_menu",
-            Title = "FPixel Fill Command",
-            Content = "Snelle chunk acties op jouw huidige locatie (Bedrock & Java):",
-            Buttons = new List<FormButton>
-            {
-                new("fill_stone_floor", "Fill Stone Floor (Y-1)", "minecraft:stone", "Vult 1 laag onder je met Stone"),
-                new("fill_grass_floor", "Fill Grass Floor (Y-1)", "minecraft:grass_block", "Vult 1 laag onder je met Grass"),
-                new("empty_chunk", "Empty Hele Chunk", "minecraft:barrier", "Maakt de volledige chunk leeg"),
-                new("undo_last", "Undo Laatste Actie", "minecraft:arrow", "Herstelt de vorige fill/empty")
-            }
-        };
-        Context.Players.ShowForm(player.Uuid, form);
-    }
-
-    public override void OnFormResponse(FormResponseEvent e)
-    {
-        if (e.FormId != "fpixel_fill_menu" || e.Closed || string.IsNullOrEmpty(e.SelectedButtonId)) return;
-
-        switch (e.SelectedButtonId)
-        {
-            case "fill_stone_floor":
-                HandleFill(e.Player, new[] { "stone", "all" });
-                break;
-            case "fill_grass_floor":
-                HandleFill(e.Player, new[] { "grass_block", "all" });
-                break;
-            case "empty_chunk":
-                HandleEmpty(e.Player, Array.Empty<string>());
-                break;
-            case "undo_last":
-                HandleUndo(e.Player);
-                break;
-        }
     }
 
     private static bool TryParseY(string token, int playerY, out int y)

@@ -49,9 +49,9 @@ public class ModifierCommand implements CommandExecutor, Listener {
             return true;
         }
 
-        if (command.getName().equalsIgnoreCase("frun") || command.getName().equalsIgnoreCase("mod")) {
+        if (command.getName().equalsIgnoreCase("frun")) {
             if (args.length == 0) {
-                player.sendMessage(ChatUtil.colorize("§eGebruik: §f/frun <commando> [args] §7(bijv. §f/frun fill§7, §f/frun empty§7) of §f/modifiers"));
+                sendFrunHelp(player);
                 return true;
             }
             String sub = args[0];
@@ -82,6 +82,23 @@ public class ModifierCommand implements CommandExecutor, Listener {
 
         openWorldModifiersMenu(player, pw);
         return true;
+    }
+
+    private void sendFrunHelp(Player player) {
+        PlayerWorld pw = plugin.getPlayerWorldManager() != null
+                ? plugin.getPlayerWorldManager().getWorldFromWorldName(player.getWorld().getName())
+                : null;
+        player.sendMessage(ChatUtil.colorize("§6§l━━━━━━━━━━━ FPixel /frun Help ━━━━━━━━━━━"));
+        if (pw != null && !pw.getInstalledModifiers().isEmpty()) {
+            player.sendMessage(ChatUtil.colorize("§7Actieve modifiers in §e" + pw.getName() + "§7: §a" + String.join("§7, §a", pw.getInstalledModifiers())));
+        } else {
+            player.sendMessage(ChatUtil.colorize("§7Geen actieve modifiers in deze wereld. Open §b/modifiers §7om toe te voegen."));
+        }
+        player.sendMessage(ChatUtil.colorize("§e/frun fill <startY> <endY> [blok] [all|safe|oneside] §7- Vul chunklagen (Y verplicht)"));
+        player.sendMessage(ChatUtil.colorize("§e/frun empty [startY endY] [all|liquid] §7- Leeg chunk (zonder Y = hele chunk)"));
+        player.sendMessage(ChatUtil.colorize("§e/frun undo §7- Maak laatste fill/empty ongedaan"));
+        player.sendMessage(ChatUtil.colorize("§e/frun jump §8| §e/frun starter §7- Overige modifier commando's"));
+        player.sendMessage(ChatUtil.colorize("§b/modifiers §7- Beheer modifiers in jouw wereld"));
     }
 
     private void openWorldModifiersMenu(Player player, PlayerWorld pw) {

@@ -87,8 +87,8 @@ class ModifierHostIntegrationTest {
     void fpixelFillCommandLoadsAndFillsChunk() throws Exception {
         Assumptions.assumeTrue(hasDotnet(), "dotnet runtime not installed in CI");
         File hostDll = resolveHostDll();
-        File pkg = new File("../server/plugins/FPixelCore/modifiers/packages/fpixel-fill-command.fpmod");
-        assertTrue(pkg.exists(), "FPixel Fill Command package must exist");
+        File pkg = new File("../server/plugins/FPixelCore/modifiers/packages/fpixel-fill.fpmod");
+        assertTrue(pkg.exists(), "FPixel Fill package must exist");
 
         File storageDir = Files.createTempDirectory("fpixel-fill-test").toFile();
         ModifierHostClient client = new ModifierHostClient(
@@ -101,16 +101,17 @@ class ModifierHostIntegrationTest {
 
         assertTrue(client.start());
         try {
-            JsonObject loadResp = client.loadModifier("W_FILL", "fpixel-fill-command", pkg.getAbsolutePath(), storageDir.getAbsolutePath())
+            JsonObject loadResp = client.loadModifier("W_FILL", "fpixel-fill", pkg.getAbsolutePath(), storageDir.getAbsolutePath())
                     .get(5, TimeUnit.SECONDS);
             assertTrue(loadResp.get("ok").getAsBoolean());
 
             JsonObject payload = new JsonObject();
             payload.addProperty("Command", "fill");
             com.google.gson.JsonArray args = new com.google.gson.JsonArray();
-            args.add("~");
-            args.add("~");
+            args.add("64");
+            args.add("64");
             args.add("stone");
+            args.add("all");
             payload.add("Args", args);
 
             JsonObject player = new JsonObject();

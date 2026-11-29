@@ -1,0 +1,15 @@
+{
+  "id": "fpixel-fill",
+  "name": "FPixel Fill Command",
+  "version": "1.0.0",
+  "author": "Jay_V0",
+  "description": "Chunk fill modifier: /frun fill <startY> <endY> [blok] [all|safe|oneside] & /frun undo. Werkt voor Bedrock & Java én lokaal!",
+  "entryAssembly": "FPixelFill.dll",
+  "entryType": "FPixel.Modifiers.FPixelFill.FPixelFillModifier",
+  "bedrockCompatible": true,
+  "javaCompatible": true,
+  "categories": ["Builder", "WorldEdit", "Official"],
+  "scope": "both",
+  "targetVersion": "26.3",
+  "minSdkVersion": "1.0.0"
+}

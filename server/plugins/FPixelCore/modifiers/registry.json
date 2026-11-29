@@ -1,13 +1,13 @@
 {
   "modifiers": [
     {
-      "id": "fpixel-fill-command",
-      "name": "FPixel Fill Command",
+      "id": "fpixel-empty",
+      "name": "FPixel Empty Command",
       "version": "1.0.0",
       "author": "Jay_V0",
-      "description": "Krachtige chunk fill & empty commando's (/mod fill, /mod empty, /mod undo & /mod fillmenu) met undo-geschiedenis. Werkt voor Bedrock & Java én lokaal!",
-      "entryAssembly": "FPixelFillCommand.dll",
-      "entryType": "FPixel.Modifiers.FPixelFillCommand.FPixelFillModifier",
+      "description": "Chunk empty modifier: /frun empty [startY endY] [all|liquid] & /frun undo. Zonder Y-waarden wordt de hele chunk geleegd!",
+      "entryAssembly": "FPixelEmpty.dll",
+      "entryType": "FPixel.Modifiers.FPixelEmpty.FPixelEmptyModifier",
       "bedrockCompatible": true,
       "javaCompatible": true,
       "categories": [
@@ -18,7 +18,27 @@
       "scope": "both",
       "targetVersion": "26.3",
       "minSdkVersion": "1.0.0",
-      "packageFile": "fpixel-fill-command.fpmod"
+      "packageFile": "fpixel-empty.fpmod"
+    },
+    {
+      "id": "fpixel-fill",
+      "name": "FPixel Fill Command",
+      "version": "1.0.0",
+      "author": "Jay_V0",
+      "description": "Chunk fill modifier: /frun fill <startY> <endY> [blok] [all|safe|oneside] & /frun undo. Werkt voor Bedrock & Java én lokaal!",
+      "entryAssembly": "FPixelFill.dll",
+      "entryType": "FPixel.Modifiers.FPixelFill.FPixelFillModifier",
+      "bedrockCompatible": true,
+      "javaCompatible": true,
+      "categories": [
+        "Builder",
+        "WorldEdit",
+        "Official"
+      ],
+      "scope": "both",
+      "targetVersion": "26.3",
+      "minSdkVersion": "1.0.0",
+      "packageFile": "fpixel-fill.fpmod"
     },
     {
       "id": "double-jump",

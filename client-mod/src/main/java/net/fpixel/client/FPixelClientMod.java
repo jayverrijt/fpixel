@@ -79,26 +79,34 @@ public class FPixelClientMod implements ModInitializer, ClientModInitializer {
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            for (String alias : new String[]{"frun", "mod"}) {
-                dispatcher.register(Commands.literal(alias)
-                        .then(Commands.argument("sub", StringArgumentType.word())
-                                .executes(ctx -> {
-                                    ServerPlayer sp = ctx.getSource().getPlayer();
-                                    if (sp != null) {
-                                        modifierManager.dispatchCommand(sp, StringArgumentType.getString(ctx, "sub"), new String[0]);
-                                    }
-                                    return 1;
-                                })
-                                .then(Commands.argument("args", StringArgumentType.greedyString())
-                                        .executes(ctx -> {
-                                            ServerPlayer sp = ctx.getSource().getPlayer();
-                                            if (sp != null) {
-                                                String[] args = StringArgumentType.getString(ctx, "args").split("\\s+");
-                                                modifierManager.dispatchCommand(sp, StringArgumentType.getString(ctx, "sub"), args);
-                                            }
-                                            return 1;
-                                        }))));
-            }
+            dispatcher.register(Commands.literal("frun")
+                    .executes(ctx -> {
+                        ServerPlayer sp = ctx.getSource().getPlayer();
+                        if (sp != null) {
+                            sp.sendSystemMessage(Component.literal("§6§l━━━━━━━━ FPixel /frun Help ━━━━━━━━"));
+                            sp.sendSystemMessage(Component.literal("§e/frun fill <startY> <endY> [blok] [all|safe|oneside] §7- Vul chunklagen (Y verplicht)"));
+                            sp.sendSystemMessage(Component.literal("§e/frun empty [startY endY] [all|liquid] §7- Leeg chunk (zonder Y = hele chunk)"));
+                            sp.sendSystemMessage(Component.literal("§e/frun undo §7- Maak laatste fill/empty ongedaan"));
+                        }
+                        return 1;
+                    })
+                    .then(Commands.argument("sub", StringArgumentType.word())
+                            .executes(ctx -> {
+                                ServerPlayer sp = ctx.getSource().getPlayer();
+                                if (sp != null) {
+                                    modifierManager.dispatchCommand(sp, StringArgumentType.getString(ctx, "sub"), new String[0]);
+                                }
+                                return 1;
+                            })
+                            .then(Commands.argument("args", StringArgumentType.greedyString())
+                                    .executes(ctx -> {
+                                        ServerPlayer sp = ctx.getSource().getPlayer();
+                                        if (sp != null) {
+                                            String[] args = StringArgumentType.getString(ctx, "args").split("\\s+");
+                                            modifierManager.dispatchCommand(sp, StringArgumentType.getString(ctx, "sub"), args);
+                                        }
+                                        return 1;
+                                    }))));
         });
     }
 

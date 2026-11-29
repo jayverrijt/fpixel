@@ -88,8 +88,7 @@ commands:
     description: Report a bug, broken feature, or issue with coordinates and minigame tracking
     aliases: [reportbug, bug, report]
   frun:
-    description: Universal FPixel modifier command (/frun fill, /frun empty, /frun undo, etc.)
-    aliases: [mod, modcmd]
+    description: Universal FPixel modifier command (/frun fill, /frun empty, /frun undo)
   modifiers:
     description: Manage C# game modifiers installed in your world
     aliases: [mods, worldmods]

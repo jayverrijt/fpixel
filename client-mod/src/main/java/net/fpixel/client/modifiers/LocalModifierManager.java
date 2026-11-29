@@ -196,12 +196,20 @@ public class LocalModifierManager {
     public List<JsonObject> getBuiltinClientCatalog() {
         List<JsonObject> list = new ArrayList<>();
         list.add(makeCatalogEntry(
-                "fpixel-fill-command",
+                "fpixel-fill",
                 "FPixel Fill Command",
                 "1.0.0",
                 "Jay_V0",
                 "both",
-                "Chunk fill & empty commando's (/frun fill, /frun empty, /frun undo) met oneside & volledige hoogte."
+                "Chunk fill: /frun fill <startY> <endY> [blok] [all|safe|oneside] & /frun undo."
+        ));
+        list.add(makeCatalogEntry(
+                "fpixel-empty",
+                "FPixel Empty Command",
+                "1.0.0",
+                "Jay_V0",
+                "both",
+                "Chunk empty: /frun empty [startY endY] [all|liquid] (zonder Y = hele chunk)."
         ));
         list.add(makeCatalogEntry(
                 "fpixel-sodium-boost",
