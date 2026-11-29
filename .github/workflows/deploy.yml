@@ -24,6 +24,11 @@ jobs:
           java-version: '25'
           check-latest: true
 
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
       - name: Validate Gradle Wrapper
         uses: gradle/actions/wrapper-validation@v4
 
@@ -44,6 +49,18 @@ jobs:
         with:
           name: FPixelCore-jar
           path: server/plugins/FPixelCore.jar
+          retention-days: 7
+
+      - name: Build FPixel Loader Client Mod (26.3)
+        run: |
+          cd client-mod
+          ../plugin/gradlew -p . build --no-daemon
+
+      - name: Upload FPixel Loader Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FPixelLoader-jar
+          path: client-mod/build/libs/fpixel-loader-*.jar
           retention-days: 7
 
   deploy:

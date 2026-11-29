@@ -1,6 +1,7 @@
 package net.fpixel.modifiers;
 
 import com.google.gson.JsonObject;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
@@ -14,9 +15,26 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ModifierHostIntegrationTest {
 
+    private static File resolveHostDll() {
+        File dev = new File("../modifiers-host/FPixel.Modifiers.Host/bin/Release/net10.0/FPixel.Modifiers.Host.dll");
+        if (dev.exists()) return dev;
+        return new File("../server/plugins/FPixelCore/modifiers/host/FPixel.Modifiers.Host.dll");
+    }
+
+    private static boolean hasDotnet() {
+        for (String bin : new String[]{"/opt/homebrew/bin/dotnet", "/usr/local/bin/dotnet", "/usr/bin/dotnet", "dotnet"}) {
+            try {
+                Process p = new ProcessBuilder(bin, "--version").start();
+                if (p.waitFor() == 0) return true;
+            } catch (Exception ignored) {}
+        }
+        return false;
+    }
+
     @Test
     void hostLoadsCSharpModifierAndExecutesCrossPlatformCommand() throws Exception {
-        File hostDll = new File("../modifiers-host/FPixel.Modifiers.Host/bin/Release/net10.0/FPixel.Modifiers.Host.dll");
+        Assumptions.assumeTrue(hasDotnet(), "dotnet runtime not installed in CI");
+        File hostDll = resolveHostDll();
         File pkg = new File("../server/plugins/FPixelCore/modifiers/packages/double-jump.fpmod");
         assertTrue(hostDll.exists(), "Host DLL must exist at " + hostDll.getAbsolutePath());
         assertTrue(pkg.exists(), "Package must exist at " + pkg.getAbsolutePath());
@@ -67,7 +85,8 @@ class ModifierHostIntegrationTest {
 
     @Test
     void fpixelFillCommandLoadsAndFillsChunk() throws Exception {
-        File hostDll = new File("../modifiers-host/FPixel.Modifiers.Host/bin/Release/net10.0/FPixel.Modifiers.Host.dll");
+        Assumptions.assumeTrue(hasDotnet(), "dotnet runtime not installed in CI");
+        File hostDll = resolveHostDll();
         File pkg = new File("../server/plugins/FPixelCore/modifiers/packages/fpixel-fill-command.fpmod");
         assertTrue(pkg.exists(), "FPixel Fill Command package must exist");
 
