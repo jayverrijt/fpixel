@@ -232,6 +232,20 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
             return handleModifierCommand(sender, args);
         }
 
+        if ((sub.equals("fill") || sub.equals("empty") || sub.equals("undo")) && sender instanceof Player player) {
+            var mm = plugin.getModifierManager();
+            var pw = plugin.getPlayerWorldManager() != null
+                    ? plugin.getPlayerWorldManager().getWorldFromWorldName(player.getWorld().getName())
+                    : null;
+            if (pw == null || !pw.hasModifier("fpixel-fill-command")) {
+                player.sendMessage(ChatUtil.colorize("§c[FPixel Fill] Deze wereld heeft de §eFPixel Fill Command §cmodifier nog niet. Voeg hem toe via §b/modifiers §cof §bmc.fpixel.nl§c!"));
+                return true;
+            }
+            String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
+            mm.dispatchModifierCommand(player, sub, subArgs);
+            return true;
+        }
+
         // All other administrative commands require Admin permission (weight >= 90 or OP)
         if (!checkAdminPermission(sender)) {
             sender.sendMessage(ChatUtil.colorize("§cYou do not have permission to execute this command."));

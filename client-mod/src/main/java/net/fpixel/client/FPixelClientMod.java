@@ -4,9 +4,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -41,7 +44,7 @@ public class FPixelClientMod implements ModInitializer, ClientModInitializer {
 
     @Override
     public void onInitialize() {
-        String portalUrl = System.getProperty("fpixel.portalUrl", "http://localhost:3000");
+        String portalUrl = System.getProperty("fpixel.portalUrl", "https://mc.fpixel.nl");
         modifierManager = new LocalModifierManager(LOGGER, FabricLoader.getInstance().getGameDir(), portalUrl);
         bridgeServer = new LocalBridgeServer(LOGGER, modifierManager);
         bridgeServer.start();
@@ -119,6 +122,24 @@ public class FPixelClientMod implements ModInitializer, ClientModInitializer {
                         btn -> client.setScreenAndShow(new ExploreModifiersScreen(screen, modifierManager, bridgeServer))
                 ).bounds(scaledWidth / 2 - 155, 6, 150, 20).build());
             }
+        });
+
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
+                modifierManager.dispatchClientJoin());
+
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            dispatcher.register(ClientCommands.literal("fpixelclient")
+                    .then(ClientCommands.argument("sub", StringArgumentType.word())
+                            .executes(ctx -> {
+                                modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), new String[0]);
+                                return 1;
+                            })
+                            .then(ClientCommands.argument("args", StringArgumentType.greedyString())
+                                    .executes(ctx -> {
+                                        String[] args = StringArgumentType.getString(ctx, "args").split("\\s+");
+                                        modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), args);
+                                        return 1;
+                                    }))));
         });
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {

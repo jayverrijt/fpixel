@@ -17,154 +17,136 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * In-game FPixel Loader screen featuring:
- * - exploreModifiers tab (live catalog from FPixel Portal)
- * - WebBrowser launcher for the web exploreModifiers tab
- * - Local world modifier management (Add / Remove; updates handled centrally)
+ * In-game FPixel Loader screen under Options -> FPixel Modifiers:
+ * Manages Client-Sided modifiers installed on the user's Minecraft client instance
+ * (works everywhere, both on FPixel and outside FPixel on any server or singleplayer).
  */
 public class ExploreModifiersScreen extends Screen {
     private final Screen parent;
     private final LocalModifierManager manager;
     private final LocalBridgeServer bridgeServer;
-    private final HttpClient http = HttpClient.newHttpClient();
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
 
-    private String activeTab = "exploreModifiers";
-    private String selectedWorldId;
-    private String statusMessage = "Klaar";
+    private String statusMessage = "Client Instance Modifiers (werkt overal, ook buiten FPixel)";
     private EditBox searchBox;
-    private List<JsonObject> catalog = new ArrayList<>();
+    private List<JsonObject> catalog;
+    private boolean fetchedRemote = false;
 
     public ExploreModifiersScreen(Screen parent, LocalModifierManager manager, LocalBridgeServer bridgeServer) {
-        super(Component.literal("FPixel Loader — exploreModifiers"));
+        super(Component.literal("FPixel Modifiers — Client Instance"));
         this.parent = parent;
         this.manager = manager;
         this.bridgeServer = bridgeServer;
-        this.selectedWorldId = manager.getActiveWorldId() != null ? manager.getActiveWorldId() : "default_local";
+        this.catalog = new ArrayList<>(manager.getBuiltinClientCatalog());
     }
 
     @Override
     protected void init() {
         this.clearWidgets();
 
-        this.addRenderableWidget(Button.builder(Component.literal("exploreModifiers"), b -> {
-            activeTab = "exploreModifiers";
-            init();
-        }).bounds(20, 18, 130, 20).build());
-
-        this.addRenderableWidget(Button.builder(Component.literal("Lokale Werelden"), b -> {
-            activeTab = "worlds";
-            init();
-        }).bounds(156, 18, 120, 20).build());
-
         this.addRenderableWidget(Button.builder(Component.literal("WebBrowser (exploreModifiers)"), b -> {
             EmbeddedBrowserWindow.openExploreModifiers(manager.getPortalUrl(), bridgeServer.getBridgeUrl());
             statusMessage = "WebBrowser geopend op exploreModifiers tab!";
-        }).bounds(282, 18, 190, 20).build());
+        }).bounds(20, 18, 200, 20).build());
+
+        this.addRenderableWidget(Button.builder(Component.literal("Ververs Catalogus"), b -> {
+            fetchedRemote = false;
+            fetchCatalogAsync();
+        }).bounds(228, 18, 130, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Sluiten"), b -> onClose())
                 .bounds(this.width - 80, 18, 60, 20).build());
 
-        if (activeTab.equals("exploreModifiers")) {
-            searchBox = new EditBox(this.font, 20, 48, 220, 18, Component.literal("Zoek..."));
-            searchBox.setHint(Component.literal("Zoek C# modifier..."));
-            this.addRenderableWidget(searchBox);
+        String prevQuery = searchBox != null ? searchBox.getValue() : "";
+        searchBox = new EditBox(this.font, 20, 46, 220, 18, Component.literal("Zoek..."));
+        searchBox.setHint(Component.literal("Zoek client modifier..."));
+        searchBox.setValue(prevQuery);
+        this.addRenderableWidget(searchBox);
 
-            this.addRenderableWidget(Button.builder(Component.literal("Ververs"), b -> fetchCatalogAsync())
-                    .bounds(248, 47, 70, 20).build());
+        if (!fetchedRemote) {
+            fetchedRemote = true;
+            fetchCatalogAsync();
+        }
 
-            if (catalog.isEmpty()) {
-                fetchCatalogAsync();
+        List<String> installed = manager.getClientInstanceModifiers();
+        String query = searchBox.getValue() != null ? searchBox.getValue().toLowerCase().trim() : "";
+
+        int y = 76;
+        for (JsonObject mod : catalog) {
+            if (y > this.height - 46) break;
+            String id = mod.has("id") ? mod.get("id").getAsString() : "";
+            String name = mod.has("name") ? mod.get("name").getAsString() : id;
+            if (!query.isBlank() && !name.toLowerCase().contains(query) && !id.toLowerCase().contains(query)) {
+                continue;
             }
 
-            List<String> installed = manager.getWorldModifiers(selectedWorldId);
-            String query = searchBox.getValue() != null ? searchBox.getValue().toLowerCase().trim() : "";
+            boolean isInstalled = installed.stream().anyMatch(x -> x.equalsIgnoreCase(id));
+            String btnLabel = isInstalled ? "Verwijderen (Client)" : "Installeren (Client)";
 
-            int y = 78;
-            for (JsonObject mod : catalog) {
-                if (y > this.height - 46) break;
-                String id = mod.has("id") ? mod.get("id").getAsString() : "";
-                String name = mod.has("name") ? mod.get("name").getAsString() : id;
-                if (!query.isBlank() && !name.toLowerCase().contains(query) && !id.toLowerCase().contains(query)) {
-                    continue;
+            this.addRenderableWidget(Button.builder(Component.literal(btnLabel), b -> {
+                if (isInstalled) {
+                    manager.removeFromClientInstance(id);
+                    statusMessage = name + " verwijderd van je Client Instance.";
+                } else {
+                    boolean ok = manager.installToClientInstance(id);
+                    statusMessage = ok ? name + " geïnstalleerd op je Client Instance!" : "Installatie mislukt.";
                 }
+                init();
+            }).bounds(this.width - 175, y, 155, 20).build());
 
-                boolean isInstalled = installed.stream().anyMatch(x -> x.equalsIgnoreCase(id));
-                String btnLabel = isInstalled ? "Verwijderen" : "Toevoegen (" + selectedWorldId + ")";
-
-                this.addRenderableWidget(Button.builder(Component.literal(btnLabel), b -> {
-                    if (isInstalled) {
-                        manager.removeFromWorld(selectedWorldId, id);
-                        statusMessage = name + " verwijderd uit " + selectedWorldId;
-                    } else {
-                        boolean ok = manager.installToWorld(selectedWorldId, id);
-                        statusMessage = ok ? name + " toegevoegd aan " + selectedWorldId + "!" : "Download mislukt (draait web portal?)";
-                    }
-                    init();
-                }).bounds(this.width - 190, y, 170, 20).build());
-
-                y += 30;
-            }
-        } else {
-            List<String> worlds = manager.getLocalWorldIds();
-            if (worlds.isEmpty()) worlds = List.of("default_local");
-
-            int wx = 20;
-            for (String w : worlds) {
-                this.addRenderableWidget(Button.builder(Component.literal(w), b -> {
-                    selectedWorldId = w;
-                    init();
-                }).bounds(wx, 50, 120, 20).build());
-                wx += 126;
-                if (wx > this.width - 140) break;
-            }
-
-            List<String> installed = manager.getWorldModifiers(selectedWorldId);
-            int y = 84;
-            for (String modId : installed) {
-                if (y > this.height - 46) break;
-                this.addRenderableWidget(Button.builder(Component.literal("Verwijderen"), b -> {
-                    manager.removeFromWorld(selectedWorldId, modId);
-                    statusMessage = modId + " verwijderd uit " + selectedWorldId;
-                    init();
-                }).bounds(this.width - 130, y, 110, 20).build());
-                y += 26;
-            }
+            y += 32;
         }
     }
 
     private void fetchCatalogAsync() {
-        statusMessage = "Modifiers ophalen voor Java 26.3...";
+        statusMessage = "Client modifiers ophalen van " + manager.getPortalUrl() + "...";
         HttpRequest req = HttpRequest.newBuilder()
-                .uri(URI.create(manager.getPortalUrl() + "/api/client/compat?platform=java&version=26.3"))
+                .uri(URI.create(manager.getPortalUrl() + "/api/client/compat?platform=java&version=26.3&scope=client"))
+                .timeout(Duration.ofSeconds(4))
                 .GET()
                 .build();
         http.sendAsync(req, HttpResponse.BodyHandlers.ofString()).whenComplete((resp, err) -> {
             if (err != null || resp.statusCode() != 200) {
-                statusMessage = "Offline / Portal niet bereikbaar (" + manager.getPortalUrl() + ")";
+                if (this.minecraft != null) {
+                    this.minecraft.execute(() -> statusMessage = "Ingebouwde client modifiers geladen (offline modus)");
+                }
                 return;
             }
             try {
                 JsonObject root = JsonParser.parseString(resp.body()).getAsJsonObject();
-                List<JsonObject> loaded = new ArrayList<>();
+                Map<String, JsonObject> merged = new LinkedHashMap<>();
+                for (JsonObject b : manager.getBuiltinClientCatalog()) {
+                    merged.put(b.get("id").getAsString().toLowerCase(), b);
+                }
                 if (root.has("modifiers") && root.get("modifiers").isJsonArray()) {
                     JsonArray arr = root.getAsJsonArray("modifiers");
                     for (JsonElement el : arr) {
-                        if (el.isJsonObject()) loaded.add(el.getAsJsonObject());
+                        if (el.isJsonObject()) {
+                            JsonObject m = el.getAsJsonObject();
+                            String id = m.has("id") ? m.get("id").getAsString().toLowerCase() : "";
+                            if (!id.isBlank()) merged.put(id, m);
+                        }
                     }
                 }
+                List<JsonObject> loaded = new ArrayList<>(merged.values());
                 if (this.minecraft != null) {
                     this.minecraft.execute(() -> {
                         this.catalog = loaded;
-                        this.statusMessage = loaded.size() + " C# modifiers geladen (Bedrock & Java)";
+                        this.statusMessage = loaded.size() + " client modifiers beschikbaar (werkt ook buiten FPixel)";
                         this.init();
                     });
                 }
             } catch (Exception e) {
-                statusMessage = "Fout bij parsen catalogus.";
+                if (this.minecraft != null) {
+                    this.minecraft.execute(() -> statusMessage = "Ingebouwde client modifiers geladen");
+                }
             }
         });
     }
@@ -173,31 +155,20 @@ public class ExploreModifiersScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
-        if (activeTab.equals("exploreModifiers")) {
-            String query = (searchBox != null && searchBox.getValue() != null) ? searchBox.getValue().toLowerCase().trim() : "";
-            int y = 82;
-            for (JsonObject mod : catalog) {
-                if (y > this.height - 46) break;
-                String id = mod.has("id") ? mod.get("id").getAsString() : "";
-                String name = mod.has("name") ? mod.get("name").getAsString() : id;
-                String ver = mod.has("version") ? mod.get("version").getAsString() : "1.0.0";
-                String scope = mod.has("scope") ? mod.get("scope").getAsString().toUpperCase() : "BOTH";
-                String desc = mod.has("description") ? mod.get("description").getAsString() : "";
-                if (!query.isBlank() && !name.toLowerCase().contains(query) && !id.toLowerCase().contains(query)) {
-                    continue;
-                }
-                graphics.text(this.font, name + " (v" + ver + ") [" + scope + " | Bedrock & Java]", 20, y, 0xFFFFFFFF);
-                graphics.text(this.font, desc.length() > 68 ? desc.substring(0, 68) + "..." : desc, 20, y + 11, 0xFF94A3B8);
-                y += 30;
+        String query = (searchBox != null && searchBox.getValue() != null) ? searchBox.getValue().toLowerCase().trim() : "";
+        int y = 78;
+        for (JsonObject mod : catalog) {
+            if (y > this.height - 46) break;
+            String id = mod.has("id") ? mod.get("id").getAsString() : "";
+            String name = mod.has("name") ? mod.get("name").getAsString() : id;
+            String ver = mod.has("version") ? mod.get("version").getAsString() : "1.0.0";
+            String desc = mod.has("description") ? mod.get("description").getAsString() : "";
+            if (!query.isBlank() && !name.toLowerCase().contains(query) && !id.toLowerCase().contains(query)) {
+                continue;
             }
-        } else {
-            graphics.text(this.font, "Geïnstalleerde modifiers voor wereld: " + selectedWorldId, 20, 74, 0xFFFFD700);
-            int y = 88;
-            for (String modId : manager.getWorldModifiers(selectedWorldId)) {
-                if (y > this.height - 46) break;
-                graphics.text(this.font, "• " + modId, 24, y, 0xFF34D399);
-                y += 26;
-            }
+            graphics.text(this.font, name + " (v" + ver + ") [CLIENT INSTANCE]", 20, y, 0xFFFFFFFF);
+            graphics.text(this.font, desc.length() > 64 ? desc.substring(0, 64) + "..." : desc, 20, y + 11, 0xFF94A3B8);
+            y += 32;
         }
 
         graphics.text(this.font,

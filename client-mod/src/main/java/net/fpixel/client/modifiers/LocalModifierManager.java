@@ -42,6 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 public class LocalModifierManager {
+    public static final String CLIENT_INSTANCE_ID = "__client_instance__";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final Logger logger;
@@ -75,7 +76,11 @@ public class LocalModifierManager {
 
         File hostDll = findHostDll(gameDir);
         this.hostClient = new LocalModifierHostClient(logger, hostDll, this::handleBlockQuery);
-        this.hostClient.start();
+        if (this.hostClient.start()) {
+            for (String modId : getClientInstanceModifiers()) {
+                loadIntoHost(CLIENT_INSTANCE_ID, modId);
+            }
+        }
     }
 
     private File findHostDll(Path gameDir) {
@@ -186,10 +191,81 @@ public class LocalModifierManager {
         }
     }
 
+    public List<JsonObject> getBuiltinClientCatalog() {
+        List<JsonObject> list = new ArrayList<>();
+        list.add(makeCatalogEntry(
+                "fpixel-sodium-boost",
+                "FPixel Sodium FPS Boost",
+                "1.0.0",
+                "FPixelTeam",
+                "client",
+                "Client-sided Sodium-stijl FPS & render optimalisaties: particles, clouds, entity distance & /fpixelclient sodium."
+        ));
+        list.add(makeCatalogEntry(
+                "fpixel-essential-suite",
+                "FPixel Essential QoL & Social",
+                "1.0.0",
+                "FPixelTeam",
+                "client",
+                "Client-sided Essential-stijl features: Fullbright/Gamma, FOV Zoom & /fpixelclient essential."
+        ));
+        return list;
+    }
+
+    private static JsonObject makeCatalogEntry(String id, String name, String version, String author, String scope, String desc) {
+        JsonObject obj = new JsonObject();
+        obj.addProperty("id", id);
+        obj.addProperty("name", name);
+        obj.addProperty("version", version);
+        obj.addProperty("author", author);
+        obj.addProperty("scope", scope);
+        obj.addProperty("targetVersion", "26.3");
+        obj.addProperty("description", desc);
+        return obj;
+    }
+
+    public List<String> getClientInstanceModifiers() {
+        return getWorldModifiers(CLIENT_INSTANCE_ID);
+    }
+
+    public boolean installToClientInstance(String modifierId) {
+        if (!downloadPackageIfNeeded(modifierId)) return false;
+        List<String> mods = getClientInstanceModifiers();
+        if (mods.stream().noneMatch(m -> m.equalsIgnoreCase(modifierId))) {
+            mods.add(modifierId);
+            saveWorldModifiers(CLIENT_INSTANCE_ID, mods);
+        }
+        if (isHostRunning()) {
+            loadIntoHost(CLIENT_INSTANCE_ID, modifierId);
+        }
+        return true;
+    }
+
+    public boolean removeFromClientInstance(String modifierId) {
+        List<String> mods = getClientInstanceModifiers();
+        boolean removed = mods.removeIf(m -> m.equalsIgnoreCase(modifierId));
+        if (removed) {
+            saveWorldModifiers(CLIENT_INSTANCE_ID, mods);
+            if (isHostRunning()) {
+                hostClient.unloadModifier(CLIENT_INSTANCE_ID, modifierId);
+            }
+        }
+        return removed;
+    }
+
     public boolean downloadPackageIfNeeded(String modifierId) {
         String safeId = modifierId.toLowerCase().replaceAll("[^a-z0-9-_]", "");
         Path target = packagesDir.resolve(safeId + ".fpmod");
         if (Files.exists(target)) return true;
+
+        // Check bundled packages inside JAR first
+        try (InputStream is = LocalModifierManager.class.getResourceAsStream("/fpixel-packages/" + safeId + ".fpmod")) {
+            if (is != null) {
+                Files.copy(is, target, StandardCopyOption.REPLACE_EXISTING);
+                return true;
+            }
+        } catch (IOException ignored) {}
+
         try {
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create(portalUrl + "/api/modifiers/" + safeId + "/download"))
@@ -290,16 +366,104 @@ public class LocalModifierManager {
         dispatchAsync("Command", payload);
     }
 
-    public void sendFormResponse(String formId, String selectedButtonId, boolean closed) {
-        if (activeServer == null || activeWorldId == null || !isHostRunning()) return;
-        ServerPlayer player = activeServer.getPlayerList().getPlayers().stream().findFirst().orElse(null);
-        if (player == null) return;
+    public void dispatchClientJoin() {
+        if (!isHostRunning() || getClientInstanceModifiers().isEmpty()) return;
+        var cp = Minecraft.getInstance().player;
+        if (cp == null) return;
         JsonObject payload = new JsonObject();
-        payload.add("Player", serializePlayer(player));
-        payload.addProperty("FormId", formId);
-        if (selectedButtonId != null) payload.addProperty("SelectedButtonId", selectedButtonId);
-        payload.addProperty("Closed", closed);
-        dispatchAsync("FormResponse", payload);
+        payload.add("Player", serializeLocalClientPlayer(cp));
+        hostClient.dispatchEvent(CLIENT_INSTANCE_ID, "PlayerJoin", payload).whenComplete((resp, err) -> {
+            if (err == null && resp != null && resp.has("actions")) {
+                Minecraft.getInstance().execute(() -> executeClientOnlyActions(resp.getAsJsonArray("actions")));
+            }
+        });
+    }
+
+    public void dispatchClientCommand(String cmd, String[] args) {
+        if (!isHostRunning()) return;
+        var cp = Minecraft.getInstance().player;
+        if (cp == null) return;
+        JsonObject payload = new JsonObject();
+        payload.add("Player", serializeLocalClientPlayer(cp));
+        payload.addProperty("Command", cmd);
+        JsonArray arr = new JsonArray();
+        for (String a : args) arr.add(a);
+        payload.add("Args", arr);
+        hostClient.dispatchEvent(CLIENT_INSTANCE_ID, "Command", payload).whenComplete((resp, err) -> {
+            if (err == null && resp != null && resp.has("actions")) {
+                Minecraft.getInstance().execute(() -> executeClientOnlyActions(resp.getAsJsonArray("actions")));
+            }
+        });
+    }
+
+    private JsonObject serializeLocalClientPlayer(net.minecraft.client.player.LocalPlayer p) {
+        JsonObject obj = new JsonObject();
+        obj.addProperty("Uuid", p.getStringUUID());
+        obj.addProperty("Name", p.getName().getString());
+        obj.addProperty("IsBedrock", false);
+        JsonObject loc = new JsonObject();
+        loc.addProperty("World", CLIENT_INSTANCE_ID);
+        loc.addProperty("X", p.getX());
+        loc.addProperty("Y", p.getY());
+        loc.addProperty("Z", p.getZ());
+        loc.addProperty("Yaw", p.getYRot());
+        loc.addProperty("Pitch", p.getXRot());
+        obj.add("Location", loc);
+        return obj;
+    }
+
+    private void executeClientOnlyActions(JsonArray actions) {
+        if (actions == null) return;
+        var cp = Minecraft.getInstance().player;
+        for (JsonElement el : actions) {
+            if (!el.isJsonObject()) continue;
+            JsonObject obj = el.getAsJsonObject();
+            String action = obj.has("action") ? obj.get("action").getAsString() : "";
+            JsonObject p = obj.has("params") && obj.get("params").isJsonObject()
+                    ? obj.getAsJsonObject("params") : new JsonObject();
+            switch (action) {
+                case "sendMessage" -> {
+                    if (cp != null) cp.sendSystemMessage(Component.literal(getString(p, "message", "")));
+                }
+                case "sendActionBar" -> {
+                    if (cp != null) cp.sendOverlayMessage(Component.literal(getString(p, "message", "")));
+                }
+                case "showForm" -> {
+                    if (p.has("form") && p.get("form").isJsonObject()) {
+                        Minecraft.getInstance().setScreenAndShow(new ModifierFormScreen(this, p.getAsJsonObject("form")));
+                    }
+                }
+                case "setClientOption" -> applyClientOption(getString(p, "option", ""), getString(p, "value", ""));
+            }
+        }
+    }
+
+    public void sendFormResponse(String formId, String selectedButtonId, boolean closed) {
+        if (!isHostRunning()) return;
+        if (activeServer != null && activeWorldId != null) {
+            ServerPlayer player = activeServer.getPlayerList().getPlayers().stream().findFirst().orElse(null);
+            if (player != null) {
+                JsonObject payload = new JsonObject();
+                payload.add("Player", serializePlayer(player));
+                payload.addProperty("FormId", formId);
+                if (selectedButtonId != null) payload.addProperty("SelectedButtonId", selectedButtonId);
+                payload.addProperty("Closed", closed);
+                dispatchAsync("FormResponse", payload);
+            }
+        }
+        var cp = Minecraft.getInstance().player;
+        if (cp != null) {
+            JsonObject payload = new JsonObject();
+            payload.add("Player", serializeLocalClientPlayer(cp));
+            payload.addProperty("FormId", formId);
+            if (selectedButtonId != null) payload.addProperty("SelectedButtonId", selectedButtonId);
+            payload.addProperty("Closed", closed);
+            hostClient.dispatchEvent(CLIENT_INSTANCE_ID, "FormResponse", payload).whenComplete((resp, err) -> {
+                if (err == null && resp != null && resp.has("actions")) {
+                    Minecraft.getInstance().execute(() -> executeClientOnlyActions(resp.getAsJsonArray("actions")));
+                }
+            });
+        }
     }
 
     private boolean dispatchSync(String eventType, JsonObject payload) {

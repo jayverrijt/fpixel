@@ -37,15 +37,17 @@ public class LocalBridgeServer {
                 addCors(exchange);
                 Map<String, String> params = parseQuery(exchange.getRequestURI().getRawQuery());
                 String modId = params.get("id");
-                String worldId = params.getOrDefault("world", manager.getActiveWorldId() != null ? manager.getActiveWorldId() : "default_local");
+                String worldId = params.get("world");
 
                 if (modId == null || modId.isBlank()) {
                     sendJson(exchange, 400, "{\"success\":false,\"error\":\"Missing id\"}");
                     return;
                 }
-                boolean ok = manager.installToWorld(worldId, modId);
+                boolean ok = (worldId != null && !worldId.isBlank())
+                        ? manager.installToWorld(worldId, modId)
+                        : manager.installToClientInstance(modId);
                 if (ok) {
-                    sendJson(exchange, 200, "{\"success\":true,\"world\":\"" + escape(worldId) + "\",\"id\":\"" + escape(modId) + "\"}");
+                    sendJson(exchange, 200, "{\"success\":true,\"id\":\"" + escape(modId) + "\"}");
                 } else {
                     sendJson(exchange, 500, "{\"success\":false,\"error\":\"Download or install failed\"}");
                 }
@@ -55,8 +57,10 @@ public class LocalBridgeServer {
                 addCors(exchange);
                 Map<String, String> params = parseQuery(exchange.getRequestURI().getRawQuery());
                 String modId = params.get("id");
-                String worldId = params.getOrDefault("world", manager.getActiveWorldId() != null ? manager.getActiveWorldId() : "default_local");
-                boolean ok = modId != null && manager.removeFromWorld(worldId, modId);
+                String worldId = params.get("world");
+                boolean ok = modId != null && ((worldId != null && !worldId.isBlank())
+                        ? manager.removeFromWorld(worldId, modId)
+                        : manager.removeFromClientInstance(modId));
                 sendJson(exchange, 200, "{\"success\":" + ok + "}");
             });
 

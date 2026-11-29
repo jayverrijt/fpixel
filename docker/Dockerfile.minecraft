@@ -1,10 +1,15 @@
 FROM eclipse-temurin:25-jdk
 
-# Install necessary runtime tools
+# Install necessary runtime tools + .NET 10 Runtime for FPixel C# Modifiers
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
     procps \
+    libicu-dev \
+    && curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh \
+    && bash /tmp/dotnet-install.sh --channel 10.0 --runtime dotnet --install-dir /usr/local/dotnet \
+    && ln -sf /usr/local/dotnet/dotnet /usr/local/bin/dotnet \
+    && rm -f /tmp/dotnet-install.sh \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /data
