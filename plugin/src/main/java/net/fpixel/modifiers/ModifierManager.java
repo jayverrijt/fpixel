@@ -177,9 +177,9 @@ public class ModifierManager implements Listener {
         boolean removed = pw.removeModifier(modifierId);
         if (removed) {
             plugin.getPlayerWorldManager().saveWorlds();
-            if (isHostRunning()) {
-                hostClient.unloadModifier(pw.getUid(), modifierId);
-            }
+        }
+        if (isHostRunning()) {
+            hostClient.unloadModifier(pw.getUid(), modifierId);
         }
         return removed;
     }

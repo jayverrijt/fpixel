@@ -129,9 +129,7 @@ public class LocalModifierManager {
         this.activeServer = server;
         this.activeWorldId = sanitizeWorldId(server.getWorldData().getLevelName());
         if (!isHostRunning()) hostClient.start();
-        Set<String> toLoad = new LinkedHashSet<>(getWorldModifiers(activeWorldId));
-        toLoad.addAll(getClientInstanceModifiers());
-        for (String modId : toLoad) {
+        for (String modId : getClientInstanceModifiers()) {
             loadIntoHost(activeWorldId, modId);
         }
     }
@@ -266,11 +264,14 @@ public class LocalModifierManager {
         boolean removed = mods.removeIf(m -> m.equalsIgnoreCase(modifierId));
         if (removed) {
             saveWorldModifiers(CLIENT_INSTANCE_ID, mods);
-            if (isHostRunning()) {
-                hostClient.unloadModifier(CLIENT_INSTANCE_ID, modifierId);
-                if (activeWorldId != null) {
-                    hostClient.unloadModifier(activeWorldId, modifierId);
-                }
+        }
+        if (activeWorldId != null) {
+            removeFromWorld(activeWorldId, modifierId);
+        }
+        if (isHostRunning()) {
+            hostClient.unloadModifier(CLIENT_INSTANCE_ID, modifierId);
+            if (activeWorldId != null) {
+                hostClient.unloadModifier(activeWorldId, modifierId);
             }
         }
         return removed;
@@ -416,7 +417,7 @@ public class LocalModifierManager {
             player.sendSystemMessage(Component.literal("§c[FPixel Loader] C# Modifier Host is niet actief (controleer .NET 10 installatie)."), false);
             return;
         }
-        if (getWorldModifiers(activeWorldId).isEmpty() && getClientInstanceModifiers().isEmpty()) {
+        if (getClientInstanceModifiers().isEmpty()) {
             player.sendSystemMessage(Component.literal("§e[FPixel Loader] Geen modifiers geïnstalleerd! Open §bOptions -> FPixel Modifiers §eom modifiers toe te voegen."), false);
             return;
         }
