@@ -72,7 +72,15 @@ public class LocalModifierHostClient {
     }
 
     private String findDotnetBinary() {
-        for (String candidate : new String[]{"/opt/homebrew/bin/dotnet", "/usr/local/dotnet/dotnet", "/usr/local/bin/dotnet", "/usr/bin/dotnet", "dotnet"}) {
+        for (String candidate : new String[]{
+                "/opt/homebrew/bin/dotnet",
+                "/usr/local/share/dotnet/dotnet",
+                "/usr/local/dotnet/dotnet",
+                "/usr/local/bin/dotnet",
+                "/usr/bin/dotnet",
+                "C:\\Program Files\\dotnet\\dotnet.exe",
+                "dotnet"
+        }) {
             if (candidate.equals("dotnet") || new File(candidate).canExecute()) {
                 return candidate;
             }

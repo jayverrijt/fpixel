@@ -56,6 +56,7 @@ public class ModifierManager implements Listener {
     private final Map<String, ModifierInfo> registry = new LinkedHashMap<>();
     private final Map<UUID, OpenJavaForm> openJavaForms = new ConcurrentHashMap<>();
     private final Set<String> activeBreakGuard = ConcurrentHashMap.newKeySet();
+    private final Map<String, World> activeWorldByUid = new ConcurrentHashMap<>();
 
     private ModifierHostClient hostClient;
 
@@ -235,38 +236,46 @@ public class ModifierManager implements Listener {
     }
 
     private String handleChunkQuery(String worldId, int chunkX, int chunkZ, int minY, int maxY) {
-        if (plugin.getPlayerWorldManager() == null) return "";
-        PlayerWorld pw = plugin.getPlayerWorldManager().getWorld(worldId);
-        if (pw == null) return "";
-        World w = plugin.getPlayerWorldManager().getOverworld(pw);
-        if (w == null) return "";
+        World w = activeWorldByUid.get(worldId.toUpperCase());
+        if (w == null) {
+            w = Bukkit.getWorld(worldId);
+        }
+        if (w == null && plugin.getPlayerWorldManager() != null) {
+            PlayerWorld pw = plugin.getPlayerWorldManager().getWorld(worldId);
+            if (pw != null) w = plugin.getPlayerWorldManager().getOverworld(pw);
+        }
+        if (w == null) {
+            plugin.getLogger().warning("[Modifiers] handleChunkQuery could not resolve world for id=" + worldId);
+            return "";
+        }
 
-        java.util.concurrent.Callable<String> task = () -> {
+        final World targetWorld = w;
+        try {
+            ChunkSnapshot snap = Bukkit.isPrimaryThread()
+                    ? targetWorld.getChunkAt(chunkX, chunkZ).getChunkSnapshot(false, false, false)
+                    : Bukkit.getScheduler().callSyncMethod(plugin, () ->
+                            targetWorld.getChunkAt(chunkX, chunkZ).getChunkSnapshot(false, false, false)
+                    ).get(5, TimeUnit.SECONDS);
+
             StringBuilder sb = new StringBuilder();
-            int clampedMin = Math.max(w.getMinHeight(), minY);
-            int clampedMax = Math.min(w.getMaxHeight() - 1, maxY);
+            int clampedMin = Math.max(targetWorld.getMinHeight(), minY);
+            int clampedMax = Math.min(targetWorld.getMaxHeight() - 1, maxY);
             int minX = chunkX << 4;
             int minZ = chunkZ << 4;
-            for (int x = minX; x < minX + 16; x++) {
-                for (int z = minZ; z < minZ + 16; z++) {
+            for (int lx = 0; lx < 16; lx++) {
+                for (int lz = 0; lz < 16; lz++) {
                     for (int y = clampedMin; y <= clampedMax; y++) {
-                        Material mat = w.getBlockAt(x, y, z).getType();
+                        Material mat = snap.getBlockType(lx, y, lz);
                         if (!mat.isAir()) {
-                            sb.append(x).append(',').append(y).append(',').append(z)
+                            sb.append(minX + lx).append(',').append(y).append(',').append(minZ + lz)
                                     .append("=minecraft:").append(mat.name().toLowerCase()).append(';');
                         }
                     }
                 }
             }
             return sb.toString();
-        };
-
-        if (Bukkit.isPrimaryThread()) {
-            try { return task.call(); } catch (Exception e) { return ""; }
-        }
-        try {
-            return Bukkit.getScheduler().callSyncMethod(plugin, task).get(5, TimeUnit.SECONDS);
         } catch (Exception e) {
+            plugin.getLogger().warning("[Modifiers] handleChunkQuery failed: " + e.getMessage());
             return "";
         }
     }
@@ -389,6 +398,7 @@ public class ModifierManager implements Listener {
         PlayerWorld pw = resolvePlayerWorld(player.getWorld());
         if (!hasModifiers(pw)) return false;
 
+        activeWorldByUid.put(pw.getUid().toUpperCase(), player.getWorld());
         JsonObject payload = new JsonObject();
         payload.add("Player", serializePlayer(player));
         payload.addProperty("Command", command);

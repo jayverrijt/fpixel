@@ -86,9 +86,8 @@ public class LocalModifierManager {
     private File findHostDll(Path gameDir) {
         Path hostDir = baseDir.resolve("host");
         Path local = hostDir.resolve("FPixel.Modifiers.Host.dll");
-        if (!Files.exists(local)) {
-            extractBundledHost(hostDir);
-        }
+        // Always refresh bundled Host & SDK DLLs so updates in the JAR take effect immediately
+        extractBundledHost(hostDir);
         if (Files.exists(local)) return local.toFile();
 
         Path cur = gameDir.toAbsolutePath();
@@ -255,6 +254,9 @@ public class LocalModifierManager {
         }
         if (isHostRunning()) {
             loadIntoHost(CLIENT_INSTANCE_ID, modifierId);
+            if (activeWorldId != null) {
+                loadIntoHost(activeWorldId, modifierId);
+            }
         }
         return true;
     }
@@ -266,6 +268,9 @@ public class LocalModifierManager {
             saveWorldModifiers(CLIENT_INSTANCE_ID, mods);
             if (isHostRunning()) {
                 hostClient.unloadModifier(CLIENT_INSTANCE_ID, modifierId);
+                if (activeWorldId != null) {
+                    hostClient.unloadModifier(activeWorldId, modifierId);
+                }
             }
         }
         return removed;
@@ -406,7 +411,15 @@ public class LocalModifierManager {
     }
 
     public void dispatchCommand(ServerPlayer player, String cmd, String[] args) {
-        if (activeWorldId == null || !isHostRunning()) return;
+        if (activeWorldId == null) return;
+        if (!isHostRunning()) {
+            player.sendSystemMessage(Component.literal("§c[FPixel Loader] C# Modifier Host is niet actief (controleer .NET 10 installatie)."), false);
+            return;
+        }
+        if (getWorldModifiers(activeWorldId).isEmpty() && getClientInstanceModifiers().isEmpty()) {
+            player.sendSystemMessage(Component.literal("§e[FPixel Loader] Geen modifiers geïnstalleerd! Open §bOptions -> FPixel Modifiers §eom modifiers toe te voegen."), false);
+            return;
+        }
         JsonObject payload = new JsonObject();
         payload.add("Player", serializePlayer(player));
         payload.addProperty("Command", cmd);
@@ -530,7 +543,11 @@ public class LocalModifierManager {
 
     private void dispatchAsync(String eventType, JsonObject payload) {
         hostClient.dispatchEvent(activeWorldId, eventType, payload).whenComplete((resp, err) -> {
-            if (err == null && resp != null && resp.has("actions") && activeServer != null) {
+            if (err != null) {
+                logger.warn("[FPixel Loader] Async event {} failed: {}", eventType, err.getMessage());
+                return;
+            }
+            if (resp != null && resp.has("actions") && activeServer != null) {
                 activeServer.execute(() -> executeActions(resp.getAsJsonArray("actions")));
             }
         });
