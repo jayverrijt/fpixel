@@ -220,13 +220,44 @@ function dispatch(player, parts) {
   else sendHelp(player);
 }
 
-world.beforeEvents.chatSend.subscribe((ev) => {
-  const msg = ev.message.trim();
-  if (!msg.startsWith("!frun")) return;
-  ev.cancel = true;
-  const parts = msg.slice(5).trim().split(/\s+/).filter(Boolean);
-  system.run(() => dispatch(ev.sender, parts));
-});
+try {
+  world.afterEvents.playerSpawn.subscribe((ev) => {
+    if (ev.initialSpawn) {
+      ev.player.sendMessage("§a[FPixel Bedrock Loader v1.0.2] Actief! Typ §e!frun§a, §e/frun§a of §e/scriptevent fpixel:run");
+    }
+  });
+} catch {}
+
+try {
+  if (system.beforeEvents?.startup) {
+    system.beforeEvents.startup.subscribe((ev) => {
+      try {
+        ev.customCommandRegistry.registerCommand(
+          {
+            name: "fpixel:frun",
+            description: "FPixel Bedrock Modifier command",
+            permissionLevel: 0
+          },
+          (origin) => {
+            const player = origin.sourceEntity;
+            if (player) system.run(() => openBedrockMenu(player));
+            return { status: 0 };
+          }
+        );
+      } catch {}
+    });
+  }
+} catch {}
+
+try {
+  world.beforeEvents.chatSend.subscribe((ev) => {
+    const msg = ev.message.trim();
+    if (!msg.startsWith("!frun")) return;
+    ev.cancel = true;
+    const parts = msg.slice(5).trim().split(/\s+/).filter(Boolean);
+    system.run(() => dispatch(ev.sender, parts));
+  });
+} catch {}
 
 system.afterEvents.scriptEventReceive.subscribe((ev) => {
   if (ev.id !== "fpixel:run" || !ev.sourceEntity) return;

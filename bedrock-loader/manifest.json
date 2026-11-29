@@ -4,7 +4,7 @@
     "name": "FPixel Bedrock Loader",
     "description": "Lichtgewicht FPixel Modifiers voor Minecraft Bedrock (Android/iOS/Windows). Gebruik !frun in chat of /scriptevent fpixel:run.",
     "uuid": "7b2e8a10-4f12-4c9a-9c3d-112233445566",
-    "version": [1, 0, 1],
+    "version": [1, 0, 2],
     "min_engine_version": [1, 21, 0]
   },
   "modules": [
@@ -13,7 +13,7 @@
       "type": "script",
       "language": "javascript",
       "uuid": "8c3f9b21-5a23-4d0b-8d4e-223344556677",
-      "version": [1, 0, 1],
+      "version": [1, 0, 2],
       "entry": "scripts/main.js"
     }
   ],
