@@ -1,0 +1,15 @@
+{
+  "id": "fpixel-fill-command",
+  "name": "FPixel Fill Command",
+  "version": "1.0.0",
+  "author": "Jay_V0",
+  "description": "Krachtige chunk fill & empty commando's (/mod fill, /mod empty, /mod undo & /mod fillmenu) met undo-geschiedenis. Werkt voor Bedrock & Java én lokaal!",
+  "entryAssembly": "FPixelFillCommand.dll",
+  "entryType": "FPixel.Modifiers.FPixelFillCommand.FPixelFillModifier",
+  "bedrockCompatible": true,
+  "javaCompatible": true,
+  "categories": ["Builder", "WorldEdit", "Official"],
+  "scope": "server",
+  "targetVersion": "26.3",
+  "minSdkVersion": "1.0.0"
+}

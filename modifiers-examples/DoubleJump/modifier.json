@@ -1,0 +1,15 @@
+{
+  "id": "double-jump",
+  "name": "DoubleJump Feather",
+  "version": "1.0.0",
+  "author": "FPixelTeam",
+  "description": "Rechts-klik met een Feather (of typ /mod jump) voor een krachtige boost-sprong met particles. Bedrock & Java.",
+  "entryAssembly": "DoubleJump.dll",
+  "entryType": "FPixel.Modifiers.Examples.DoubleJumpModifier",
+  "bedrockCompatible": true,
+  "javaCompatible": true,
+  "categories": ["Movement", "Fun"],
+  "scope": "both",
+  "targetVersion": "26.3",
+  "minSdkVersion": "1.0.0"
+}

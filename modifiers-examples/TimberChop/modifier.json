@@ -1,0 +1,15 @@
+{
+  "id": "timber-chop",
+  "name": "TimberChop",
+  "version": "1.0.0",
+  "author": "FPixelTeam",
+  "description": "Hak de onderste stam van een boom om de hele boom in één keer om te hakken. Cross-platform Bedrock & Java.",
+  "entryAssembly": "TimberChop.dll",
+  "entryType": "FPixel.Modifiers.Examples.TimberChopModifier",
+  "bedrockCompatible": true,
+  "javaCompatible": true,
+  "categories": ["Survival", "QoL"],
+  "scope": "both",
+  "targetVersion": "26.3",
+  "minSdkVersion": "1.0.0"
+}

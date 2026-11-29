@@ -1,0 +1,15 @@
+{
+  "id": "fpixel-sodium-boost",
+  "name": "FPixel Sodium FPS Boost",
+  "version": "1.0.0",
+  "author": "FPixelTeam",
+  "description": "Client-sided Sodium-stijl FPS & render optimalisaties: slimme chunk/entity culling, particle reductie, smooth FPS en /mod sodium profielen.",
+  "entryAssembly": "FPixelSodiumBoost.dll",
+  "entryType": "FPixel.Modifiers.Sodium.FPixelSodiumModifier",
+  "bedrockCompatible": true,
+  "javaCompatible": true,
+  "categories": ["Performance", "Client", "Optimization"],
+  "scope": "client",
+  "targetVersion": "26.3",
+  "minSdkVersion": "1.0.0"
+}

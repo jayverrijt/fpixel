@@ -1,0 +1,116 @@
+package net.fpixel.modifiers;
+
+import com.google.gson.JsonObject;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Logger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ModifierHostIntegrationTest {
+
+    @Test
+    void hostLoadsCSharpModifierAndExecutesCrossPlatformCommand() throws Exception {
+        File hostDll = new File("../modifiers-host/FPixel.Modifiers.Host/bin/Release/net10.0/FPixel.Modifiers.Host.dll");
+        File pkg = new File("../server/plugins/FPixelCore/modifiers/packages/double-jump.fpmod");
+        assertTrue(hostDll.exists(), "Host DLL must exist at " + hostDll.getAbsolutePath());
+        assertTrue(pkg.exists(), "Package must exist at " + pkg.getAbsolutePath());
+
+        File storageDir = Files.createTempDirectory("fpixel-mod-test").toFile();
+        List<String> logs = new ArrayList<>();
+        ModifierHostClient client = new ModifierHostClient(
+                Logger.getLogger("ModifierTest"),
+                hostDll,
+                (worldId, x, y, z) -> "minecraft:diamond_ore",
+                logs::add
+        );
+
+        assertTrue(client.start(), "C# Modifier Host should start");
+        try {
+            JsonObject loadResp = client.loadModifier("W_TEST", "double-jump", pkg.getAbsolutePath(), storageDir.getAbsolutePath())
+                    .get(5, TimeUnit.SECONDS);
+            assertTrue(loadResp.get("ok").getAsBoolean(), "Modifier load must succeed");
+
+            JsonObject payload = new JsonObject();
+            payload.addProperty("Command", "jump");
+            payload.add("Args", new com.google.gson.JsonArray());
+
+            JsonObject player = new JsonObject();
+            player.addProperty("Uuid", "00000000-0000-0000-0000-000000000002");
+            player.addProperty("Name", ".BedrockTester");
+            player.addProperty("IsBedrock", true);
+            JsonObject loc = new JsonObject();
+            loc.addProperty("World", "W_TEST");
+            loc.addProperty("X", 10);
+            loc.addProperty("Y", 64);
+            loc.addProperty("Z", 10);
+            loc.addProperty("Yaw", 0);
+            loc.addProperty("Pitch", 0);
+            player.add("Location", loc);
+            payload.add("Player", player);
+
+            JsonObject evResp = client.dispatchEvent("W_TEST", "Command", payload).get(5, TimeUnit.SECONDS);
+            assertTrue(evResp.get("ok").getAsBoolean());
+            assertTrue(evResp.getAsJsonArray("actions").size() >= 3, "DoubleJump should emit velocity, sound, particle, actionbar");
+
+            JsonObject unloadResp = client.unloadModifier("W_TEST", "double-jump").get(5, TimeUnit.SECONDS);
+            assertTrue(unloadResp.get("ok").getAsBoolean());
+        } finally {
+            client.stop();
+        }
+    }
+
+    @Test
+    void fpixelFillCommandLoadsAndFillsChunk() throws Exception {
+        File hostDll = new File("../modifiers-host/FPixel.Modifiers.Host/bin/Release/net10.0/FPixel.Modifiers.Host.dll");
+        File pkg = new File("../server/plugins/FPixelCore/modifiers/packages/fpixel-fill-command.fpmod");
+        assertTrue(pkg.exists(), "FPixel Fill Command package must exist");
+
+        File storageDir = Files.createTempDirectory("fpixel-fill-test").toFile();
+        ModifierHostClient client = new ModifierHostClient(
+                Logger.getLogger("FillTest"),
+                hostDll,
+                (worldId, x, y, z) -> "minecraft:air",
+                msg -> {}
+        );
+
+        assertTrue(client.start());
+        try {
+            JsonObject loadResp = client.loadModifier("W_FILL", "fpixel-fill-command", pkg.getAbsolutePath(), storageDir.getAbsolutePath())
+                    .get(5, TimeUnit.SECONDS);
+            assertTrue(loadResp.get("ok").getAsBoolean());
+
+            JsonObject payload = new JsonObject();
+            payload.addProperty("Command", "fill");
+            com.google.gson.JsonArray args = new com.google.gson.JsonArray();
+            args.add("~");
+            args.add("~");
+            args.add("stone");
+            payload.add("Args", args);
+
+            JsonObject player = new JsonObject();
+            player.addProperty("Uuid", "00000000-0000-0000-0000-000000000003");
+            player.addProperty("Name", "Jay_V0");
+            player.addProperty("IsBedrock", false);
+            JsonObject loc = new JsonObject();
+            loc.addProperty("World", "W_FILL");
+            loc.addProperty("X", 0);
+            loc.addProperty("Y", 64);
+            loc.addProperty("Z", 0);
+            player.add("Location", loc);
+            payload.add("Player", player);
+
+            JsonObject evResp = client.dispatchEvent("W_FILL", "Command", payload).get(10, TimeUnit.SECONDS);
+            assertTrue(evResp.get("ok").getAsBoolean());
+            // 16x16 = 256 setBlock actions + 3 messages + 1 sound = 260 actions
+            assertTrue(evResp.getAsJsonArray("actions").size() >= 256);
+        } finally {
+            client.stop();
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "fpixel-essential-suite",
+  "name": "FPixel Essential QoL & Social",
+  "version": "1.0.0",
+  "author": "FPixelTeam",
+  "description": "Client-sided Essential-stijl features: Fullbright/Gamma boost, FOV Zoom toggle, Snelle Coördinaten HUD & /mod essential menu.",
+  "entryAssembly": "FPixelEssentialSuite.dll",
+  "entryType": "FPixel.Modifiers.Essential.FPixelEssentialModifier",
+  "bedrockCompatible": true,
+  "javaCompatible": true,
+  "categories": ["Client", "QoL", "Social"],
+  "scope": "client",
+  "targetVersion": "26.3",
+  "minSdkVersion": "1.0.0"
+}

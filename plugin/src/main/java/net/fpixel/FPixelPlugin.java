@@ -54,6 +54,7 @@ public class FPixelPlugin extends JavaPlugin {
     private net.fpixel.core.bugreport.BugReportManager bugReportManager;
     private net.fpixel.game.scuffed.ScuffedModeManager scuffedModeManager;
     private net.fpixel.game.kits.CustomKitManager customKitManager;
+    private net.fpixel.modifiers.ModifierManager modifierManager;
 
 
     @Override
@@ -89,6 +90,7 @@ public class FPixelPlugin extends JavaPlugin {
         this.bugReportManager = new net.fpixel.core.bugreport.BugReportManager(this);
         this.scuffedModeManager = new net.fpixel.game.scuffed.ScuffedModeManager(this);
         this.customKitManager = new net.fpixel.game.kits.CustomKitManager(this);
+        this.modifierManager = new net.fpixel.modifiers.ModifierManager(this);
 
         // 2. Visual & Display Managers (Scoreboards & Tablist)
         this.scoreboardManager = new ScoreboardManager(this);
@@ -114,10 +116,6 @@ public class FPixelPlugin extends JavaPlugin {
         FPixelCommand fpixelCmd = new FPixelCommand(this, chunkHandler);
         getCommand("fpixel").setExecutor(fpixelCmd);
         getCommand("fpixel").setTabCompleter(fpixelCmd);
-        getCommand("fill").setExecutor(fpixelCmd);
-        getCommand("fill").setTabCompleter(fpixelCmd);
-        getCommand("empty").setExecutor(fpixelCmd);
-        getCommand("empty").setTabCompleter(fpixelCmd);
 
         LobbyCommand lobbyCmd = new LobbyCommand(this);
         getCommand("lobby").setExecutor(lobbyCmd);
@@ -202,6 +200,10 @@ public class FPixelPlugin extends JavaPlugin {
         getCommand("bugreport").setExecutor(bugReportCmd);
         getCommand("bugreport").setTabCompleter(bugReportCmd);
 
+        net.fpixel.commands.ModifierCommand modCmd = new net.fpixel.commands.ModifierCommand(this);
+        if (getCommand("mod") != null) getCommand("mod").setExecutor(modCmd);
+        if (getCommand("modifiers") != null) getCommand("modifiers").setExecutor(modCmd);
+
         // 5. Build Grand Hub and 30 Minigame Maps (10 per game)
         this.worldManager = new WorldManager(this);
         Bukkit.getScheduler().runTask(this, () -> {
@@ -261,6 +263,9 @@ public class FPixelPlugin extends JavaPlugin {
         if (mapMakerManager != null) {
             mapMakerManager.saveMaps();
         }
+        if (modifierManager != null) {
+            modifierManager.shutdown();
+        }
         if (gameManager != null) {
             for (var arena : gameManager.getArenas()) {
                 arena.resetArena();
@@ -296,6 +301,7 @@ public class FPixelPlugin extends JavaPlugin {
     public net.fpixel.core.bugreport.BugReportManager getBugReportManager() { return bugReportManager; }
     public net.fpixel.game.scuffed.ScuffedModeManager getScuffedModeManager() { return scuffedModeManager; }
     public net.fpixel.game.kits.CustomKitManager getCustomKitManager() { return customKitManager; }
+    public net.fpixel.modifiers.ModifierManager getModifierManager() { return modifierManager; }
 
     @Override
     public org.bukkit.generator.ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {

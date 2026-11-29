@@ -9,16 +9,8 @@ softdepend:
   - Geyser-Spigot
 commands:
   fpixel:
-    description: Unified FPixel Network, Parkour, Fill, and Empty command
+    description: Unified FPixel Network and Parkour command
     aliases: [fp]
-  fill:
-    description: Unified FPixel chunk fill command
-    permission: fpixel.admin
-    aliases: [chunkfill, fillchunk, fillchunck]
-  empty:
-    description: Unified FPixel chunk empty command
-    permission: fpixel.admin
-    aliases: [chunkempty, emptychunk]
   lobby:
     description: Teleport to network hub / lobby
     aliases: [hub, l, spawn]
@@ -95,3 +87,9 @@ commands:
   bugreport:
     description: Report a bug, broken feature, or issue with coordinates and minigame tracking
     aliases: [reportbug, bug, report]
+  mod:
+    description: Run a C# modifier command in your current world
+    aliases: [modcmd]
+  modifiers:
+    description: Manage C# game modifiers installed in your world
+    aliases: [mods, worldmods]

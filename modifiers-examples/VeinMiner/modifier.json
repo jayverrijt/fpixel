@@ -1,0 +1,15 @@
+{
+  "id": "vein-miner",
+  "name": "VeinMiner",
+  "version": "1.0.0",
+  "author": "FPixelTeam",
+  "description": "Sneak terwijl je een erts hakt om de hele ader direct mee te minen. Werkt op Bedrock & Java!",
+  "entryAssembly": "VeinMiner.dll",
+  "entryType": "FPixel.Modifiers.Examples.VeinMinerModifier",
+  "bedrockCompatible": true,
+  "javaCompatible": true,
+  "categories": ["Survival", "QoL"],
+  "scope": "both",
+  "targetVersion": "26.3",
+  "minSdkVersion": "1.0.0"
+}

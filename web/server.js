@@ -16,7 +16,7 @@ const RCON_PASSWORD = process.env.RCON_PASSWORD || 'fpixel_rcon_2026';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '../server/plugins/FPixelCore');
 const SERVER_DIR = process.env.SERVER_DIR || path.join(__dirname, '../server');
 
-app.use(express.json());
+app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser('fpixel_secret_community_key_2026'));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -2770,6 +2770,224 @@ app.post('/api/bugreports/resolve', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'RCON error: ' + err.message });
   }
+});
+
+// ==================== FPixel C# Game Modifiers API ====================
+
+const MODIFIERS_DIR = path.join(DATA_DIR, 'modifiers');
+const MODIFIERS_PACKAGES_DIR = path.join(MODIFIERS_DIR, 'packages');
+const MODIFIERS_REGISTRY_FILE = path.join(MODIFIERS_DIR, 'registry.json');
+
+function getModifierRegistry() {
+  if (!fs.existsSync(MODIFIERS_REGISTRY_FILE)) return { modifiers: [] };
+  try {
+    const data = JSON.parse(fs.readFileSync(MODIFIERS_REGISTRY_FILE, 'utf8'));
+    return { modifiers: Array.isArray(data.modifiers) ? data.modifiers : [] };
+  } catch (e) {
+    return { modifiers: [] };
+  }
+}
+
+function saveModifierRegistry(reg) {
+  fs.mkdirSync(MODIFIERS_PACKAGES_DIR, { recursive: true });
+  fs.writeFileSync(MODIFIERS_REGISTRY_FILE, JSON.stringify(reg, null, 2), 'utf8');
+}
+
+function filterModifiersByQuery(modifiers, { platform, version, scope }) {
+  return modifiers.filter(m => {
+    const plat = (platform || '').toLowerCase().trim();
+    if (plat === 'java' && m.javaCompatible === false) return false;
+    if (plat === 'bedrock' && m.bedrockCompatible === false) return false;
+
+    const ver = (version || '').trim();
+    const modVer = (m.targetVersion || '*').trim();
+    if (ver && modVer !== '*' && modVer !== ver && !ver.startsWith(modVer)) {
+      return false;
+    }
+
+    const sc = (scope || '').toLowerCase().trim();
+    const modScope = (m.scope || 'both').toLowerCase();
+    if (sc === 'client' && modScope !== 'client' && modScope !== 'both') return false;
+    if (sc === 'server' && modScope !== 'server' && modScope !== 'both') return false;
+
+    return true;
+  });
+}
+
+// Client compatibility lookup endpoint: detects/filters for Java|Bedrock & Minecraft version
+app.get('/api/client/compat', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const platformRaw = (req.query.platform || 'java').toString().toLowerCase();
+  const platform = platformRaw === 'bedrock' ? 'bedrock' : 'java';
+  const version = (req.query.version || '26.3').toString().trim();
+  const scope = (req.query.scope || '').toString().trim();
+
+  const reg = getModifierRegistry();
+  const compatible = filterModifiersByQuery(reg.modifiers, { platform, version, scope });
+  const clientMods = compatible.filter(m => (m.scope || 'both') === 'client' || (m.scope || 'both') === 'both');
+  const serverMods = compatible.filter(m => (m.scope || 'both') === 'server' || (m.scope || 'both') === 'both');
+
+  res.json({
+    success: true,
+    platform,
+    version,
+    supported: version === '26.3' || version.startsWith('26.') || version === '1.21.4',
+    loader: {
+      name: 'FPixel Loader',
+      version: '1.0.0',
+      requiredFabricLoader: '>=0.19.0',
+      minecraftVersion: '26.3'
+    },
+    counts: {
+      total: compatible.length,
+      clientSided: clientMods.length,
+      serverSided: serverMods.length
+    },
+    modifiers: compatible
+  });
+});
+
+// Public catalog for Web Portal + Local Client Mod ExploreModifiers tab
+app.get('/api/modifiers', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const reg = getModifierRegistry();
+  const filtered = filterModifiersByQuery(reg.modifiers, {
+    platform: req.query.platform,
+    version: req.query.version,
+    scope: req.query.scope
+  });
+  res.json({ success: true, modifiers: filtered });
+});
+
+// Download .fpmod package (used by Local Client Mod & developers)
+app.get('/api/modifiers/:id/download', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const id = (req.params.id || '').toLowerCase();
+  const reg = getModifierRegistry();
+  const mod = reg.modifiers.find(m => (m.id || '').toLowerCase() === id);
+  if (!mod) return res.status(404).json({ error: 'Modifier niet gevonden.' });
+
+  const pkgName = mod.packageFile || `${mod.id}.fpmod`;
+  const pkgPath = path.join(MODIFIERS_PACKAGES_DIR, path.basename(pkgName));
+  if (!fs.existsSync(pkgPath)) {
+    return res.status(404).json({ error: 'Package bestand niet gevonden.' });
+  }
+  res.download(pkgPath, `${mod.id}.fpmod`);
+});
+
+// Upload / Publish a new C# modifier (.fpmod base64)
+app.post('/api/modifiers/upload', async (req, res) => {
+  const user = getSessionUser(req);
+  if (!user) return res.status(401).json({ error: 'Inloggen vereist om een modifier te uploaden.' });
+
+  const { id, name, version, description, categories, packageBase64 } = req.body;
+  if (!id || !name || !packageBase64) {
+    return res.status(400).json({ error: 'ID, naam en .fpmod bestand zijn verplicht.' });
+  }
+
+  const safeId = id.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+  if (!safeId) return res.status(400).json({ error: 'Ongeldig modifier ID.' });
+
+  try {
+    fs.mkdirSync(MODIFIERS_PACKAGES_DIR, { recursive: true });
+    const buf = Buffer.from(packageBase64, 'base64');
+    const pkgFile = `${safeId}.fpmod`;
+    fs.writeFileSync(path.join(MODIFIERS_PACKAGES_DIR, pkgFile), buf);
+
+    const reg = getModifierRegistry();
+    const existingIdx = reg.modifiers.findIndex(m => (m.id || '').toLowerCase() === safeId);
+    const entry = {
+      id: safeId,
+      name: name.trim(),
+      version: (version || '1.0.0').trim(),
+      author: user.username,
+      description: (description || '').trim(),
+      bedrockCompatible: true,
+      javaCompatible: true,
+      categories: Array.isArray(categories) && categories.length ? categories : ['Community'],
+      minSdkVersion: '1.0.0',
+      packageFile: pkgFile
+    };
+
+    if (existingIdx >= 0) {
+      reg.modifiers[existingIdx] = { ...reg.modifiers[existingIdx], ...entry };
+    } else {
+      reg.modifiers.push(entry);
+    }
+    saveModifierRegistry(reg);
+
+    try { await sendRconCommand('fpixel modifier reload'); } catch (_) {}
+
+    res.json({ success: true, modifier: entry, message: `C# Modifier "${entry.name}" gepubliceerd!` });
+  } catch (err) {
+    res.status(500).json({ error: 'Kon modifier niet opslaan: ' + err.message });
+  }
+});
+
+// Add modifier to a user's world
+app.post('/api/worlds/modifiers/add', async (req, res) => {
+  const user = getSessionUser(req);
+  if (!user) return res.status(401).json({ error: 'Inloggen vereist.' });
+
+  const { uid, modifierId } = req.body;
+  if (!uid || !modifierId) return res.status(400).json({ error: 'Wereld UID en modifier ID vereist.' });
+
+  const worldsObj = getPlayerWorlds();
+  const w = worldsObj[uid.toUpperCase()];
+  if (!w) return res.status(404).json({ error: 'Wereld niet gevonden.' });
+
+  const isCreator = (w.creatorName || '').toLowerCase().replace(/^\./, '') === user.username.toLowerCase().replace(/^\./, '');
+  if (!isCreator && !user.isAdmin) {
+    return res.status(403).json({ error: 'Alleen de eigenaar van deze wereld kan modifiers toevoegen.' });
+  }
+
+  const reg = getModifierRegistry();
+  const mod = reg.modifiers.find(m => (m.id || '').toLowerCase() === modifierId.toLowerCase());
+  if (!mod) return res.status(404).json({ error: 'Modifier niet gevonden in catalogus.' });
+  if ((mod.scope || 'both').toLowerCase() === 'client') {
+    return res.status(400).json({ error: `"${mod.name}" is een Client-Sided modifier en moet lokaal via de FPixel Loader worden geïnstalleerd.` });
+  }
+
+  if (!Array.isArray(w.installedModifiers)) w.installedModifiers = [];
+  if (!w.installedModifiers.some(m => m.toLowerCase() === mod.id.toLowerCase())) {
+    w.installedModifiers.push(mod.id);
+    savePlayerWorlds(worldsObj);
+  }
+
+  try {
+    await sendRconCommand(`fpixel modifier install ${uid.toUpperCase()} ${mod.id}`);
+  } catch (_) {}
+
+  res.json({ success: true, installedModifiers: w.installedModifiers, message: `${mod.name} toegevoegd aan ${w.name}!` });
+});
+
+// Remove modifier from a user's world
+app.post('/api/worlds/modifiers/remove', async (req, res) => {
+  const user = getSessionUser(req);
+  if (!user) return res.status(401).json({ error: 'Inloggen vereist.' });
+
+  const { uid, modifierId } = req.body;
+  if (!uid || !modifierId) return res.status(400).json({ error: 'Wereld UID en modifier ID vereist.' });
+
+  const worldsObj = getPlayerWorlds();
+  const w = worldsObj[uid.toUpperCase()];
+  if (!w) return res.status(404).json({ error: 'Wereld niet gevonden.' });
+
+  const isCreator = (w.creatorName || '').toLowerCase().replace(/^\./, '') === user.username.toLowerCase().replace(/^\./, '');
+  if (!isCreator && !user.isAdmin) {
+    return res.status(403).json({ error: 'Alleen de eigenaar van deze wereld kan modifiers verwijderen.' });
+  }
+
+  if (Array.isArray(w.installedModifiers)) {
+    w.installedModifiers = w.installedModifiers.filter(m => m.toLowerCase() !== modifierId.toLowerCase());
+    savePlayerWorlds(worldsObj);
+  }
+
+  try {
+    await sendRconCommand(`fpixel modifier remove ${uid.toUpperCase()} ${modifierId}`);
+  } catch (_) {}
+
+  res.json({ success: true, installedModifiers: w.installedModifiers || [], message: `Modifier verwijderd uit ${w.name}.` });
 });
 
 app.listen(PORT, '0.0.0.0', () => {

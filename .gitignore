@@ -46,3 +46,11 @@ server/plugins/FPixelCore/player_worlds_data/
 server/plugins/FPixelCore/custom_maps.json
 server/plugins/FPixelCore/ranks.yml
 
+# Node, .NET & Client Mod build artifacts
+web/node_modules/
+client-mod/.gradle/
+client-mod/build/
+**/bin/
+**/obj/
+.DS_Store
+

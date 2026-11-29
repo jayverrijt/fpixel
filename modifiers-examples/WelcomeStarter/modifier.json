@@ -1,0 +1,15 @@
+{
+  "id": "welcome-starter",
+  "name": "Welcome & Starter Menu",
+  "version": "1.0.0",
+  "author": "FPixelTeam",
+  "description": "Toont een welkomsttitel bij het joinen en geeft toegang tot een cross-platform Starter Kit menu (/mod starter) voor Bedrock & Java.",
+  "entryAssembly": "WelcomeStarter.dll",
+  "entryType": "FPixel.Modifiers.Examples.WelcomeStarterModifier",
+  "bedrockCompatible": true,
+  "javaCompatible": true,
+  "categories": ["Utility", "UI"],
+  "scope": "server",
+  "targetVersion": "26.3",
+  "minSdkVersion": "1.0.0"
+}

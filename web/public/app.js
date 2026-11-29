@@ -71,6 +71,8 @@ function switchTab(tabId) {
   // Trigger tab-specific data load
   if (tabId === 'worlds') {
     loadWorlds();
+  } else if (tabId === 'exploreModifiers') {
+    loadExploreModifiers();
   } else if (tabId === 'maker') {
     loadMakerMaps();
   } else if (tabId === 'staff') {
@@ -465,6 +467,7 @@ function createWorldCard(w) {
         ⚡ Cheats: ${w.cheatsEnabled ? 'AAN' : 'UIT'}
       </span>
       <span class="meta-pill">🌍 Overworld, Nether & End</span>
+      <span class="meta-pill">🧩 Modifiers: <strong>${(w.installedModifiers || []).length}</strong></span>
     </div>
 
     <div class="item-join-box" onclick="copyText('/joinworld ${w.uid}', 'In-game commando')">
@@ -474,6 +477,9 @@ function createWorldCard(w) {
 
     <div class="item-actions-row">
       ${isOwner ? `
+        <button class="btn btn-sm btn-purple" onclick="openWorldModifiersModal('${w.uid}', '${escapeHtml(w.name)}')">
+          🧩 Modifiers
+        </button>
         <button class="btn btn-sm btn-secondary" onclick="openShareModal('${w.uid}', '${escapeHtml(w.name)}')">
           👥 Vrienden Delen
         </button>
@@ -1541,4 +1547,276 @@ function filterBedrockErrors() {
       </div>
     `;
   }).join('');
+}
+
+// ==================== EXPLORE MODIFIERS & WORLD MODIFIER MANAGEMENT ====================
+
+let allModifiersCache = [];
+
+function getClientBridgeUrl() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('clientBridge') || null;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (window.location.hash === '#exploreModifiers') {
+    switchTab('exploreModifiers');
+  }
+});
+
+async function loadExploreModifiers() {
+  const loading = document.getElementById('modifiers-loading');
+  const grid = document.getElementById('modifiers-grid');
+  if (!loading || !grid) return;
+
+  loading.style.display = 'flex';
+  grid.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/modifiers');
+    const data = await res.json();
+    allModifiersCache = data.modifiers || [];
+    loading.style.display = 'none';
+    renderModifiersGrid(allModifiersCache);
+  } catch (e) {
+    loading.style.display = 'none';
+    showToast('Kon modifiers niet laden.', 'error');
+  }
+}
+
+function filterModifiers() {
+  const q = (document.getElementById('modifier-search')?.value || '').toLowerCase().trim();
+  const scopeFilter = (document.getElementById('modifier-scope-filter')?.value || 'all').toLowerCase();
+
+  const filtered = allModifiersCache.filter(m => {
+    const modScope = (m.scope || 'both').toLowerCase();
+    if (scopeFilter === 'client' && modScope !== 'client' && modScope !== 'both') return false;
+    if (scopeFilter === 'server' && modScope !== 'server' && modScope !== 'both') return false;
+    if (!q) return true;
+    return (m.name || '').toLowerCase().includes(q) ||
+      (m.id || '').toLowerCase().includes(q) ||
+      (m.description || '').toLowerCase().includes(q) ||
+      (m.author || '').toLowerCase().includes(q);
+  });
+  renderModifiersGrid(filtered);
+}
+
+function renderModifiersGrid(modifiers) {
+  const grid = document.getElementById('modifiers-grid');
+  if (!grid) return;
+
+  const clientBridge = getClientBridgeUrl();
+  grid.innerHTML = '';
+
+  if (modifiers.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><h3>Geen modifiers gevonden</h3><p>Probeer een andere zoekterm of upload je eigen C# modifier.</p></div>';
+    grid.style.display = 'block';
+    return;
+  }
+
+  modifiers.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'world-item-card';
+    const cats = (m.categories || []).map(c => `<span class="meta-pill">${escapeHtml(c)}</span>`).join('');
+    const scope = (m.scope || 'both').toLowerCase();
+    const scopeBadge = scope === 'client'
+      ? '<span class="meta-pill" style="background:rgba(59,130,246,0.2);color:#93c5fd;">💻 Client-Sided</span>'
+      : (scope === 'server'
+        ? '<span class="meta-pill" style="background:rgba(168,85,247,0.2);color:#d8b4fe;">🌍 Server-Sided</span>'
+        : '<span class="meta-pill" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">⚡ Client &amp; Server</span>');
+    const canAttachToWorld = scope !== 'client';
+    card.innerHTML = `
+      <div class="item-card-header">
+        <div>
+          <span class="item-uid-tag">${escapeHtml(m.id)}</span>
+          <h3 class="item-card-title">${escapeHtml(m.name)}</h3>
+        </div>
+        <span class="rank-badge rank-vip">v${escapeHtml(m.version || '1.0.0')}</span>
+      </div>
+      <div class="item-meta-row">
+        <span class="meta-pill">👤 ${escapeHtml(m.author || 'FPixelTeam')}</span>
+        ${scopeBadge}
+        <span class="meta-pill meta-cheats-on">📱 Bedrock &amp; ☕ Java (${escapeHtml(m.targetVersion || '26.3')})</span>
+        ${cats}
+      </div>
+      <p style="font-size:0.86rem; color:#cbd5e1; margin: 10px 0 14px;">${escapeHtml(m.description || '')}</p>
+      <div class="item-actions-row" style="flex-wrap:wrap; gap:8px;">
+        ${clientBridge ? `
+          <button class="btn btn-sm btn-purple" onclick="installModifierToLocalClient('${escapeHtml(m.id)}')">
+            💻 Lokaal Installeren
+          </button>
+        ` : ''}
+        <a class="btn btn-sm btn-secondary" href="/api/modifiers/${encodeURIComponent(m.id)}/download" download>
+          ⬇ Download .fpmod
+        </a>
+        ${canAttachToWorld ? `
+          <button class="btn btn-sm btn-emerald" onclick="quickAddModifierPrompt('${escapeHtml(m.id)}')">
+            ➕ Toevoegen aan Wereld
+          </button>
+        ` : ''}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  grid.style.display = 'grid';
+}
+
+async function installModifierToLocalClient(modId) {
+  const bridge = getClientBridgeUrl();
+  if (!bridge) return;
+  try {
+    const res = await fetch(`${bridge}/install?id=${encodeURIComponent(modId)}`);
+    const data = await res.json();
+    if (data.success) {
+      showToast(`Modifier "${modId}" lokaal geïnstalleerd in Client Mod!`, 'success');
+    } else {
+      showToast(data.error || 'Lokale installatie mislukt.', 'error');
+    }
+  } catch (e) {
+    showToast('Client Mod bridge niet bereikbaar.', 'error');
+  }
+}
+
+async function quickAddModifierPrompt(modId) {
+  if (!currentUser || !currentUser.loggedIn) {
+    openLoginModal('login');
+    return;
+  }
+  switchTab('worlds');
+  showToast('Kies een wereld en klik op "🧩 Modifiers" om deze toe te voegen!', 'info');
+}
+
+async function openWorldModifiersModal(uid, worldName) {
+  document.getElementById('wm-world-uid').value = uid;
+  document.getElementById('wm-world-name').textContent = worldName;
+  openModal('modal-world-modifiers');
+  await refreshWorldModifiersList(uid);
+}
+
+async function refreshWorldModifiersList(uid) {
+  const container = document.getElementById('wm-modifiers-list');
+  container.innerHTML = '<span style="color:#94a3b8;">Laden...</span>';
+
+  try {
+    const [worldsRes, modsRes] = await Promise.all([fetch('/api/worlds'), fetch('/api/modifiers?scope=server')]);
+    const worldsData = await worldsRes.json();
+    const modsData = await modsRes.json();
+
+    const world = (worldsData.worlds || []).find(w => w.uid === uid);
+    const installed = (world && Array.isArray(world.installedModifiers)) ? world.installedModifiers.map(x => x.toLowerCase()) : [];
+    const allMods = modsData.modifiers || [];
+
+    if (allMods.length === 0) {
+      container.innerHTML = '<p style="color:#94a3b8;">Geen modifiers beschikbaar.</p>';
+      return;
+    }
+
+    container.innerHTML = allMods.map(m => {
+      const isInstalled = installed.includes((m.id || '').toLowerCase());
+      return `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; border-radius:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);">
+          <div>
+            <div style="font-weight:700; color:#fff;">${escapeHtml(m.name)} <span style="font-size:0.75rem; color:#94a3b8;">v${escapeHtml(m.version)} • Bedrock &amp; Java</span></div>
+            <div style="font-size:0.8rem; color:#cbd5e1;">${escapeHtml(m.description || '')}</div>
+          </div>
+          ${isInstalled ? `
+            <button class="btn btn-sm btn-danger" onclick="removeModifierFromWorld('${uid}', '${escapeHtml(m.id)}')">
+              ✖ Verwijderen
+            </button>
+          ` : `
+            <button class="btn btn-sm btn-purple" onclick="addModifierToWorld('${uid}', '${escapeHtml(m.id)}')">
+              ➕ Toevoegen
+            </button>
+          `}
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<p style="color:#f87171;">Kon modifiers niet ophalen.</p>';
+  }
+}
+
+async function addModifierToWorld(uid, modifierId) {
+  try {
+    const res = await fetch('/api/worlds/modifiers/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid, modifierId })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message || 'Modifier toegevoegd!', 'success');
+      await refreshWorldModifiersList(uid);
+      loadWorlds();
+    } else {
+      showToast(data.error || 'Fout bij toevoegen.', 'error');
+    }
+  } catch (e) {
+    showToast('Netwerkfout.', 'error');
+  }
+}
+
+async function removeModifierFromWorld(uid, modifierId) {
+  try {
+    const res = await fetch('/api/worlds/modifiers/remove', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid, modifierId })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message || 'Modifier verwijderd.', 'info');
+      await refreshWorldModifiersList(uid);
+      loadWorlds();
+    } else {
+      showToast(data.error || 'Fout bij verwijderen.', 'error');
+    }
+  } catch (e) {
+    showToast('Netwerkfout.', 'error');
+  }
+}
+
+function openUploadModifierModal() {
+  if (!currentUser || !currentUser.loggedIn) {
+    openLoginModal('login');
+    return;
+  }
+  openModal('modal-upload-modifier');
+}
+
+async function submitUploadModifier() {
+  const id = document.getElementById('up-mod-id').value.trim();
+  const name = document.getElementById('up-mod-name').value.trim();
+  const version = document.getElementById('up-mod-version').value.trim() || '1.0.0';
+  const description = document.getElementById('up-mod-desc').value.trim();
+  const fileInput = document.getElementById('up-mod-file');
+
+  if (!id || !name || !fileInput.files || !fileInput.files[0]) {
+    showToast('Vul ID, naam en een .fpmod bestand in.', 'error');
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const base64 = reader.result.split(',')[1];
+    try {
+      const res = await fetch('/api/modifiers/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name, version, description, packageBase64: base64 })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast(data.message, 'success');
+        closeModal('modal-upload-modifier');
+        loadExploreModifiers();
+      } else {
+        showToast(data.error || 'Upload mislukt.', 'error');
+      }
+    } catch (e) {
+      showToast('Fout bij uploaden.', 'error');
+    }
+  };
+  reader.readAsDataURL(file);
 }

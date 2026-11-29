@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "fpixel-client-mod",
+  "version": "${version}",
+  "name": "FPixel Loader",
+  "description": "Run FPixel C# Game Modifiers locally in singleplayer and browse the exploreModifiers web tab.",
+  "authors": ["Jay_V0", "FPixelTeam"],
+  "contact": {
+    "homepage": "https://mc.fpixel.nl"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.fpixel.client.FPixelClientMod"
+    ],
+    "client": [
+      "net.fpixel.client.FPixelClientMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
