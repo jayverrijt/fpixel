@@ -56,6 +56,10 @@ public class ModifierCommand implements CommandExecutor, Listener {
             }
             String sub = args[0];
             String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
+            if (!mm.isHostRunning()) {
+                player.sendMessage(ChatUtil.colorize("§c[Modifiers] C# Modifier Host draait niet op de server (controleer .NET 10 runtime)."));
+                return true;
+            }
             if (!mm.dispatchModifierCommand(player, sub, subArgs)) {
                 player.sendMessage(ChatUtil.colorize("§cJe bevindt je niet in een wereld met actieve modifiers."));
             }

@@ -452,7 +452,11 @@ public class ModifierManager implements Listener {
 
     private void dispatchAsync(String worldId, String eventType, JsonObject payload, World bukkitWorld) {
         hostClient.dispatchEvent(worldId, eventType, payload).whenComplete((resp, err) -> {
-            if (err == null && resp != null && resp.has("actions")) {
+            if (err != null) {
+                plugin.getLogger().warning("[Modifiers] Async event " + eventType + " failed for " + worldId + ": " + err.getMessage());
+                return;
+            }
+            if (resp != null && resp.has("actions")) {
                 Bukkit.getScheduler().runTask(plugin, () -> executeActions(resp.getAsJsonArray("actions"), bukkitWorld));
             }
         });

@@ -129,21 +129,20 @@ public class FPixelClientMod implements ModInitializer, ClientModInitializer {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
                 modifierManager.dispatchClientJoin());
 
+        // Only /fpixelclient is registered client-side so /frun is ALWAYS sent to the server (FPixel or Singleplayer)!
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            for (String alias : new String[]{"fpixelclient", "frun"}) {
-                dispatcher.register(ClientCommands.literal(alias)
-                        .then(ClientCommands.argument("sub", StringArgumentType.word())
-                                .executes(ctx -> {
-                                    modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), new String[0]);
-                                    return 1;
-                                })
-                                .then(ClientCommands.argument("args", StringArgumentType.greedyString())
-                                        .executes(ctx -> {
-                                            String[] args = StringArgumentType.getString(ctx, "args").split("\\s+");
-                                            modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), args);
-                                            return 1;
-                                        }))));
-            }
+            dispatcher.register(ClientCommands.literal("fpixelclient")
+                    .then(ClientCommands.argument("sub", StringArgumentType.word())
+                            .executes(ctx -> {
+                                modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), new String[0]);
+                                return 1;
+                            })
+                            .then(ClientCommands.argument("args", StringArgumentType.greedyString())
+                                    .executes(ctx -> {
+                                        String[] args = StringArgumentType.getString(ctx, "args").split("\\s+");
+                                        modifierManager.dispatchClientCommand(StringArgumentType.getString(ctx, "sub"), args);
+                                        return 1;
+                                    }))));
         });
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
