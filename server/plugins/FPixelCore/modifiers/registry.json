@@ -15,7 +15,7 @@
         "WorldEdit",
         "Official"
       ],
-      "scope": "server",
+      "scope": "both",
       "targetVersion": "26.3",
       "minSdkVersion": "1.0.0",
       "packageFile": "fpixel-fill-command.fpmod"

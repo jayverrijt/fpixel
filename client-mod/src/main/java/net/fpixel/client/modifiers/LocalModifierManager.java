@@ -130,7 +130,9 @@ public class LocalModifierManager {
         this.activeServer = server;
         this.activeWorldId = sanitizeWorldId(server.getWorldData().getLevelName());
         if (!isHostRunning()) hostClient.start();
-        for (String modId : getWorldModifiers(activeWorldId)) {
+        Set<String> toLoad = new LinkedHashSet<>(getWorldModifiers(activeWorldId));
+        toLoad.addAll(getClientInstanceModifiers());
+        for (String modId : toLoad) {
             loadIntoHost(activeWorldId, modId);
         }
     }
@@ -193,6 +195,14 @@ public class LocalModifierManager {
 
     public List<JsonObject> getBuiltinClientCatalog() {
         List<JsonObject> list = new ArrayList<>();
+        list.add(makeCatalogEntry(
+                "fpixel-fill-command",
+                "FPixel Fill Command",
+                "1.0.0",
+                "Jay_V0",
+                "both",
+                "Chunk fill & empty commando's (/frun fill, /frun empty, /frun undo) met oneside & volledige hoogte."
+        ));
         list.add(makeCatalogEntry(
                 "fpixel-sodium-boost",
                 "FPixel Sodium FPS Boost",

@@ -9,7 +9,7 @@
   "bedrockCompatible": true,
   "javaCompatible": true,
   "categories": ["Builder", "WorldEdit", "Official"],
-  "scope": "server",
+  "scope": "both",
   "targetVersion": "26.3",
   "minSdkVersion": "1.0.0"
 }
