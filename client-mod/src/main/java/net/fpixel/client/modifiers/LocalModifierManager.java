@@ -75,12 +75,17 @@ public class LocalModifierManager {
         }
 
         File hostDll = findHostDll(gameDir);
-        this.hostClient = new LocalModifierHostClient(logger, hostDll, this::handleBlockQuery, this::handleChunkQuery);
+        File localDotnetDir = baseDir.resolve("dotnet").toFile();
+        this.hostClient = new LocalModifierHostClient(logger, hostDll, localDotnetDir, this::handleBlockQuery, this::handleChunkQuery);
         if (this.hostClient.start()) {
             for (String modId : getClientInstanceModifiers()) {
                 loadIntoHost(CLIENT_INSTANCE_ID, modId);
             }
         }
+    }
+
+    public String getHostStatusText() {
+        return hostClient != null ? hostClient.getStatusText() : "Offline";
     }
 
     private File findHostDll(Path gameDir) {

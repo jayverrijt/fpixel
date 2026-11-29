@@ -173,7 +173,7 @@ public class ExploreModifiersScreen extends Screen {
         }
 
         graphics.text(this.font,
-                "Status: " + statusMessage + " | C# Host: " + (manager.isHostRunning() ? "Online" : "Offline"),
+                "Status: " + statusMessage + " | C# Host: " + manager.getHostStatusText(),
                 20, this.height - 20, 0xFFA7F3D0);
     }
 

@@ -7,6 +7,8 @@ import org.slf4j.Logger;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -28,6 +30,7 @@ public class LocalModifierHostClient {
 
     private final Logger logger;
     private final File hostDll;
+    private final File localDotnetDir;
     private final Gson gson = new Gson();
     private final Map<String, CompletableFuture<JsonObject>> pending = new ConcurrentHashMap<>();
     private final BlockQueryHandler blockQueryHandler;
@@ -37,22 +40,40 @@ public class LocalModifierHostClient {
     private BufferedWriter writer;
     private Thread readerThread;
     private volatile boolean running = false;
+    private volatile boolean installingRuntime = false;
+    private volatile String statusText = "Starting...";
 
-    public LocalModifierHostClient(Logger logger, File hostDll, BlockQueryHandler blockQueryHandler, ChunkQueryHandler chunkQueryHandler) {
+    public LocalModifierHostClient(Logger logger, File hostDll, File localDotnetDir, BlockQueryHandler blockQueryHandler, ChunkQueryHandler chunkQueryHandler) {
         this.logger = logger;
         this.hostDll = hostDll;
+        this.localDotnetDir = localDotnetDir;
         this.blockQueryHandler = blockQueryHandler;
         this.chunkQueryHandler = chunkQueryHandler;
+    }
+
+    public String getStatusText() {
+        return statusText;
+    }
+
+    public boolean isInstallingRuntime() {
+        return installingRuntime;
     }
 
     public synchronized boolean start() {
         if (running && process != null && process.isAlive()) return true;
         if (hostDll == null || !hostDll.exists()) {
-            logger.warn("[FPixel Client] C# Modifier Host DLL not found at {}", hostDll != null ? hostDll.getAbsolutePath() : "null");
+            statusText = "Host DLL missing";
+            logger.warn("[FPixel Loader] C# Modifier Host DLL not found at {}", hostDll != null ? hostDll.getAbsolutePath() : "null");
             return false;
         }
+
+        String dotnetBin = findDotnet10Binary();
+        if (dotnetBin == null) {
+            triggerAutoInstallDotnet10();
+            return false;
+        }
+
         try {
-            String dotnetBin = findDotnetBinary();
             ProcessBuilder pb = new ProcessBuilder(dotnetBin, "exec", hostDll.getAbsolutePath());
             process = pb.start();
             writer = new BufferedWriter(new OutputStreamWriter(process.getOutputStream(), StandardCharsets.UTF_8));
@@ -63,29 +84,114 @@ public class LocalModifierHostClient {
             readerThread.start();
 
             JsonObject resp = sendRequest(buildReq("ping")).get(4, TimeUnit.SECONDS);
-            return resp.has("ok") && resp.get("ok").getAsBoolean();
+            boolean ok = resp.has("ok") && resp.get("ok").getAsBoolean();
+            statusText = ok ? "Online" : "Offline";
+            return ok;
         } catch (Exception e) {
-            logger.warn("[FPixel Client] Failed to start C# Modifier Host: {}", e.getMessage());
+            statusText = "Offline (" + e.getMessage() + ")";
+            logger.warn("[FPixel Loader] Failed to start C# Modifier Host: {}", e.getMessage());
             stop();
             return false;
         }
     }
 
-    private String findDotnetBinary() {
-        for (String candidate : new String[]{
-                "/opt/homebrew/bin/dotnet",
-                "/usr/local/share/dotnet/dotnet",
-                "/usr/local/dotnet/dotnet",
-                "/usr/local/bin/dotnet",
-                "/usr/bin/dotnet",
-                "C:\\Program Files\\dotnet\\dotnet.exe",
-                "dotnet"
-        }) {
-            if (candidate.equals("dotnet") || new File(candidate).canExecute()) {
+    private void triggerAutoInstallDotnet10() {
+        if (installingRuntime) return;
+        installingRuntime = true;
+        statusText = "Installing .NET 10 Runtime...";
+        Thread installer = new Thread(() -> {
+            try {
+                logger.info("[FPixel Loader] .NET 10 Runtime not found. Auto-installing into {}...", localDotnetDir.getAbsolutePath());
+                localDotnetDir.mkdirs();
+                boolean isWindows = System.getProperty("os.name", "").toLowerCase().contains("win");
+                Process p;
+                if (isWindows) {
+                    String dir = localDotnetDir.getAbsolutePath().replace("'", "''");
+                    String psCmd = "$ProgressPreference='SilentlyContinue'; " +
+                            "$s=Join-Path $env:TEMP 'fpixel-dotnet-install.ps1'; " +
+                            "Invoke-WebRequest -UseBasicParsing -Uri 'https://dot.net/v1/dotnet-install.ps1' -OutFile $s; " +
+                            "& $s -Channel 10.0 -Runtime dotnet -InstallDir '" + dir + "'";
+                    p = new ProcessBuilder("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psCmd)
+                            .redirectErrorStream(true).start();
+                } else {
+                    String dir = localDotnetDir.getAbsolutePath().replace("\"", "\\\"");
+                    String shCmd = "curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0 --runtime dotnet --install-dir \"" + dir + "\"";
+                    p = new ProcessBuilder("bash", "-c", shCmd)
+                            .redirectErrorStream(true).start();
+                }
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+                    while (br.readLine() != null) { /* drain output */ }
+                }
+                int code = p.waitFor();
+                installingRuntime = false;
+                if (code == 0) {
+                    logger.info("[FPixel Loader] .NET 10 Runtime installed successfully! Starting C# Host...");
+                    start();
+                } else {
+                    statusText = ".NET 10 install failed (code " + code + ")";
+                    logger.warn("[FPixel Loader] .NET 10 Runtime auto-install exited with code {}", code);
+                }
+            } catch (Exception e) {
+                installingRuntime = false;
+                statusText = ".NET 10 install failed";
+                logger.warn("[FPixel Loader] .NET 10 Runtime auto-install error: {}", e.getMessage());
+            }
+        }, "FPixel-DotNet10-Installer");
+        installer.setDaemon(true);
+        installer.start();
+    }
+
+    private String findDotnet10Binary() {
+        boolean isWindows = System.getProperty("os.name", "").toLowerCase().contains("win");
+        String exeName = isWindows ? "dotnet.exe" : "dotnet";
+        List<String> candidates = new ArrayList<>();
+        if (localDotnetDir != null) {
+            candidates.add(new File(localDotnetDir, exeName).getAbsolutePath());
+        }
+        String userHome = System.getProperty("user.home", "");
+        if (!userHome.isBlank()) {
+            candidates.add(new File(userHome, ".dotnet/" + exeName).getAbsolutePath());
+        }
+        if (isWindows) {
+            candidates.add("C:\\Program Files\\dotnet\\dotnet.exe");
+            String localAppData = System.getenv("LOCALAPPDATA");
+            if (localAppData != null) {
+                candidates.add(localAppData + "\\Microsoft\\dotnet\\dotnet.exe");
+            }
+        } else {
+            candidates.add("/opt/homebrew/bin/dotnet");
+            candidates.add("/usr/local/share/dotnet/dotnet");
+            candidates.add("/usr/local/dotnet/dotnet");
+            candidates.add("/usr/local/bin/dotnet");
+            candidates.add("/usr/bin/dotnet");
+        }
+        candidates.add(exeName);
+
+        for (String candidate : candidates) {
+            File f = new File(candidate);
+            if (!candidate.equals(exeName) && !f.canExecute()) continue;
+            if (hasDotnet10Runtime(candidate)) {
                 return candidate;
             }
         }
-        return "dotnet";
+        return null;
+    }
+
+    private boolean hasDotnet10Runtime(String dotnetBin) {
+        try {
+            Process p = new ProcessBuilder(dotnetBin, "--list-runtimes").redirectErrorStream(true).start();
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (line.contains("Microsoft.NETCore.App 10.")) {
+                        p.waitFor(3, TimeUnit.SECONDS);
+                        return true;
+                    }
+                }
+            }
+            p.waitFor(3, TimeUnit.SECONDS);
+        } catch (Exception ignored) {}
+        return false;
     }
 
     public boolean isRunning() {
