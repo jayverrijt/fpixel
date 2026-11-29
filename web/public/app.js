@@ -98,7 +98,9 @@ function switchStaffTab(subtabId) {
   const target = document.getElementById(`staff-section-${subtabId}`);
   if (target) target.style.display = 'block';
 
-  if (subtabId === 'ranks') {
+  if (subtabId === 'modifiers') {
+    loadStaffModifierSubmissions();
+  } else if (subtabId === 'ranks') {
     loadRanks();
   } else if (subtabId === 'watchdog') {
     loadWatchdogData();
@@ -1789,6 +1791,7 @@ async function submitUploadModifier() {
   const name = document.getElementById('up-mod-name').value.trim();
   const version = document.getElementById('up-mod-version').value.trim() || '1.0.0';
   const description = document.getElementById('up-mod-desc').value.trim();
+  const scope = document.getElementById('up-mod-scope')?.value || 'both';
   const fileInput = document.getElementById('up-mod-file');
 
   if (!id || !name || !fileInput.files || !fileInput.files[0]) {
@@ -1801,16 +1804,19 @@ async function submitUploadModifier() {
   reader.onload = async () => {
     const base64 = reader.result.split(',')[1];
     try {
+      showToast('Modifier uploaden & test-pipeline draaien...', 'info');
       const res = await fetch('/api/modifiers/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, name, version, description, packageBase64: base64 })
+        body: JSON.stringify({ id, name, version, description, scope, packageBase64: base64 })
       });
       const data = await res.json();
       if (data.success) {
-        showToast(data.message, 'success');
+        const passed = data.submission?.pipelineStatus === 'PASSED';
+        showToast(data.message, passed ? 'success' : 'error');
         closeModal('modal-upload-modifier');
         loadExploreModifiers();
+        if (currentUser && currentUser.isAdmin) loadStaffModifierSubmissions();
       } else {
         showToast(data.error || 'Upload mislukt.', 'error');
       }
@@ -1819,4 +1825,103 @@ async function submitUploadModifier() {
     }
   };
   reader.readAsDataURL(file);
+}
+
+async function loadStaffModifierSubmissions() {
+  const grid = document.getElementById('staff-mod-grid');
+  const empty = document.getElementById('staff-mod-empty');
+  const badge = document.getElementById('staff-subnav-mod-count');
+  if (!grid || !empty) return;
+
+  try {
+    const res = await fetch('/api/admin/modifiers/submissions');
+    const data = await res.json();
+    const list = data.submissions || [];
+    if (badge) badge.textContent = list.length;
+
+    if (list.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+    grid.innerHTML = list.map(s => {
+      const passed = s.pipelineStatus === 'PASSED';
+      const statusBadge = passed
+        ? '<span class="meta-pill meta-cheats-on">✅ Pipeline PASSED</span>'
+        : '<span class="meta-pill" style="background:rgba(239,68,68,0.2);color:#fca5a5;">❌ Pipeline FAILED</span>';
+      const logsHtml = (s.pipelineLogs || []).map(l => `<div style="font-size:0.78rem;color:#cbd5e1;">${escapeHtml(l)}</div>`).join('');
+
+      return `
+        <div class="world-item-card">
+          <div class="item-card-header">
+            <div>
+              <span class="item-uid-tag">${escapeHtml(s.id)} ${s.isUpdate ? '(UPDATE)' : '(NIEUW)'}</span>
+              <h3 class="item-card-title">${escapeHtml(s.name)} v${escapeHtml(s.version)}</h3>
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="item-meta-row">
+            <span class="meta-pill">👤 ${escapeHtml(s.author)}</span>
+            <span class="meta-pill">🎯 Scope: ${escapeHtml(s.scope)}</span>
+          </div>
+          <p style="font-size:0.84rem;color:#cbd5e1;margin:8px 0;">${escapeHtml(s.description || '')}</p>
+          <div style="background:rgba(0,0,0,0.3);padding:8px 10px;border-radius:6px;margin-bottom:12px;">
+            ${logsHtml}
+          </div>
+          <div class="item-actions-row" style="gap:8px;">
+            <button class="btn btn-sm btn-emerald" ${passed ? '' : 'disabled style="opacity:0.4;cursor:not-allowed;"'}
+              onclick="approveModifierSubmission('${escapeHtml(s.submissionId)}')">
+              ✔ Approve &amp; Publish
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="rejectModifierSubmission('${escapeHtml(s.submissionId)}')">
+              ✖ Reject
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    showToast('Kon modifier inzendingen niet laden.', 'error');
+  }
+}
+
+async function approveModifierSubmission(submissionId) {
+  try {
+    const res = await fetch('/api/admin/modifiers/approve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ submissionId })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message, 'success');
+      loadStaffModifierSubmissions();
+      loadExploreModifiers();
+    } else {
+      showToast(data.error || 'Approve mislukt.', 'error');
+    }
+  } catch (e) {
+    showToast('Netwerkfout bij approven.', 'error');
+  }
+}
+
+async function rejectModifierSubmission(submissionId) {
+  try {
+    const res = await fetch('/api/admin/modifiers/reject', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ submissionId })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message, 'info');
+      loadStaffModifierSubmissions();
+    } else {
+      showToast(data.error || 'Reject mislukt.', 'error');
+    }
+  } catch (e) {
+    showToast('Netwerkfout bij rejecten.', 'error');
+  }
 }

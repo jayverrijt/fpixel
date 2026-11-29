@@ -368,6 +368,9 @@
             <button class="subnav-pill active" onclick="switchStaffTab('reviews')">
               Map Reviews <span id="staff-subnav-review-count" class="counter-badge">0</span>
             </button>
+            <button class="subnav-pill" onclick="switchStaffTab('modifiers')">
+              C# Modifiers <span id="staff-subnav-mod-count" class="counter-badge">0</span>
+            </button>
             <button class="subnav-pill" onclick="switchStaffTab('ranks')">
               Spelers & Rangen
             </button>
@@ -403,6 +406,23 @@
         </div>
 
         <div id="staff-review-grid" class="review-queue-grid">
+          <!-- Injected by app.js -->
+        </div>
+      </div>
+
+      <!-- Sub-section: C# Modifiers CI Review Queue -->
+      <div id="staff-section-modifiers" class="staff-subpane">
+        <div class="section-sub-header">
+          <h3>🧩 C# Modifiers Review &amp; CI Pipeline</h3>
+          <p>Geüploade modifiers worden automatisch door de verificatie-pipeline getest. Je kunt alleen <strong>PASSED</strong> inzendingen goedkeuren (updates gaan direct live zonder loader rebuild).</p>
+        </div>
+
+        <div id="staff-mod-empty" class="empty-state" style="display: none;">
+          <h3>Geen openstaande C# modifiers</h3>
+          <p>Alle geüploade modifiers zijn beoordeeld.</p>
+        </div>
+
+        <div id="staff-mod-grid" class="review-queue-grid">
           <!-- Injected by app.js -->
         </div>
       </div>
@@ -976,6 +996,14 @@
         <div class="form-group">
           <label>Beschrijving:</label>
           <input type="text" id="up-mod-desc" placeholder="Wat doet deze modifier?">
+        </div>
+        <div class="form-group">
+          <label>Scope (Waar draait deze modifier?):</label>
+          <select id="up-mod-scope" class="form-input">
+            <option value="both">⚡ Client &amp; Server (Overal)</option>
+            <option value="client">💻 Alleen Client-Sided (Lokaal)</option>
+            <option value="server">🌍 Alleen Server-Sided (Wereld)</option>
+          </select>
         </div>
         <div class="form-group">
           <label>.fpmod Package Bestand:</label>

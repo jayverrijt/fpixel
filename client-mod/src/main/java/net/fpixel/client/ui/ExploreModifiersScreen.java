@@ -136,6 +136,7 @@ public class ExploreModifiersScreen extends Screen {
                     }
                 }
                 List<JsonObject> loaded = new ArrayList<>(merged.values());
+                manager.syncUpdatesFromCatalog(loaded);
                 if (this.minecraft != null) {
                     this.minecraft.execute(() -> {
                         this.catalog = loaded;

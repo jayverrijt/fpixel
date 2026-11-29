@@ -1,0 +1,66 @@
+name: FPixel C# Modifiers CI/CD
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'modifiers-sdk/**'
+      - 'modifiers-host/**'
+      - 'modifiers-examples/**'
+      - 'server/plugins/FPixelCore/modifiers/packages/**'
+  pull_request:
+    paths:
+      - 'modifiers-sdk/**'
+      - 'modifiers-host/**'
+      - 'modifiers-examples/**'
+  workflow_dispatch:
+
+jobs:
+  verify-modifiers:
+    name: Build & Sandbox-Test All C# Modifiers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build SDK, Host & Package All Modifiers
+        run: |
+          chmod +x modifiers-examples/build_packages.sh
+          ./modifiers-examples/build_packages.sh
+
+      - name: Sandbox-Test Every .fpmod Package in FPixel.Modifiers.Host
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, subprocess, tempfile
+
+          host_dll = "modifiers-host/FPixel.Modifiers.Host/bin/Release/net10.0/FPixel.Modifiers.Host.dll"
+          packages = sorted(glob.glob("server/plugins/FPixelCore/modifiers/packages/*.fpmod"))
+          assert packages, "No .fpmod packages found!"
+
+          with tempfile.TemporaryDirectory() as storage_dir:
+              for pkg in packages:
+                  mod_id = os.path.splitext(os.path.basename(pkg))[0]
+                  script = "\n".join([
+                      json.dumps({"type": "ping", "requestId": "1"}),
+                      json.dumps({"type": "load", "requestId": "2", "worldId": "CI_WORLD", "modifierId": mod_id, "packagePath": pkg, "storageDir": storage_dir}),
+                      json.dumps({"type": "event", "requestId": "3", "worldId": "CI_WORLD", "eventType": "PlayerJoin", "payload": {"Player": {"Uuid": "00000000-0000-0000-0000-000000000001", "Name": "CITester", "IsBedrock": False, "Location": {"World": "CI_WORLD", "X": 0, "Y": 64, "Z": 0}}}}),
+                      json.dumps({"type": "unload", "requestId": "4", "worldId": "CI_WORLD", "modifierId": mod_id}),
+                  ]) + "\n"
+
+                  proc = subprocess.run(["dotnet", "exec", host_dll], input=script, text=True, capture_output=True, check=True)
+                  resps = [json.loads(line) for line in proc.stdout.splitlines() if line.strip() and '"type":"response"' in line]
+                  assert len(resps) == 4 and all(r.get("ok") for r in resps), f"Failed sandbox test for {pkg}: {proc.stdout}"
+                  print(f"PASS: {mod_id}.fpmod")
+          PY
+
+      - name: Upload Verified .fpmod Packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-fpmod-packages
+          path: server/plugins/FPixelCore/modifiers/packages/*.fpmod
+          retention-days: 7

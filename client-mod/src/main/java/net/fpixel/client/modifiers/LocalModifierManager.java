@@ -263,18 +263,50 @@ public class LocalModifierManager {
         return removed;
     }
 
+    public void syncUpdatesFromCatalog(List<JsonObject> remoteCatalog) {
+        List<String> installed = getClientInstanceModifiers();
+        if (installed.isEmpty() || remoteCatalog == null) return;
+        for (JsonObject mod : remoteCatalog) {
+            String id = mod.has("id") ? mod.get("id").getAsString() : "";
+            String remoteVer = mod.has("version") ? mod.get("version").getAsString() : "";
+            if (id.isBlank() || remoteVer.isBlank()) continue;
+            if (installed.stream().noneMatch(m -> m.equalsIgnoreCase(id))) continue;
+
+            Path verFile = packagesDir.resolve(id.toLowerCase() + ".version");
+            String localVer = Files.exists(verFile) ? safeRead(verFile).trim() : "";
+            if (!remoteVer.equals(localVer)) {
+                if (downloadPackage(id, true)) {
+                    try { Files.writeString(verFile, remoteVer); } catch (IOException ignored) {}
+                    if (isHostRunning()) {
+                        loadIntoHost(CLIENT_INSTANCE_ID, id);
+                    }
+                    logger.info("[FPixel Loader] Auto-updated modifier {} -> v{} (no loader rebuild needed)", id, remoteVer);
+                }
+            }
+        }
+    }
+
+    private static String safeRead(Path p) {
+        try { return Files.readString(p); } catch (IOException e) { return ""; }
+    }
+
     public boolean downloadPackageIfNeeded(String modifierId) {
+        return downloadPackage(modifierId, false);
+    }
+
+    public boolean downloadPackage(String modifierId, boolean forceRemote) {
         String safeId = modifierId.toLowerCase().replaceAll("[^a-z0-9-_]", "");
         Path target = packagesDir.resolve(safeId + ".fpmod");
-        if (Files.exists(target)) return true;
+        if (!forceRemote && Files.exists(target)) return true;
 
-        // Check bundled packages inside JAR first
-        try (InputStream is = LocalModifierManager.class.getResourceAsStream("/fpixel-packages/" + safeId + ".fpmod")) {
-            if (is != null) {
-                Files.copy(is, target, StandardCopyOption.REPLACE_EXISTING);
-                return true;
-            }
-        } catch (IOException ignored) {}
+        if (!forceRemote) {
+            try (InputStream is = LocalModifierManager.class.getResourceAsStream("/fpixel-packages/" + safeId + ".fpmod")) {
+                if (is != null) {
+                    Files.copy(is, target, StandardCopyOption.REPLACE_EXISTING);
+                    return true;
+                }
+            } catch (IOException ignored) {}
+        }
 
         try {
             HttpRequest req = HttpRequest.newBuilder()
@@ -289,7 +321,7 @@ public class LocalModifierManager {
         } catch (Exception e) {
             logger.warn("[FPixel Loader] Download failed for {}: {}", safeId, e.getMessage());
         }
-        return false;
+        return Files.exists(target);
     }
 
     public boolean installToWorld(String worldId, String modifierId) {
