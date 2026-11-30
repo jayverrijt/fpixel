@@ -8,80 +8,40 @@ location:
 level: 55
 exp: 0.7698176
 health: 20.0
-food: 17
+food: 20
 inventory:
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:diamond_sword
+  id: minecraft:compass
   count: 1
   components:
-    minecraft:repair_cost: '1'
-    minecraft:enchantments: '{"minecraft:fire_aspect":2,"minecraft:mending":1,"minecraft:sharpness":3,"minecraft:sweeping_edge":3,"minecraft:unbreaking":3}'
+    minecraft:lore: '[{color:"gray",text:"Click to teleport to an alive player."}]'
+    minecraft:custom_name: '{extra:[{bold:1b,color:"green",text:"Teleporter "},{color:"gray",text:"(Right
+      Click)"}],text:""}'
   schema_version: 1
+- null
+- null
+- null
+- null
+- null
+- null
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:bow
+  id: minecraft:paper
   count: 1
   components:
-    minecraft:enchantments: '{"minecraft:power":4,"minecraft:unbreaking":3}'
-    minecraft:damage: '83'
+    minecraft:lore: '[{color:"gray",text:"Click to queue for another match."}]'
+    minecraft:custom_name: '{extra:[{bold:1b,color:"aqua",text:"Play Again "},{color:"gray",text:"(Right
+      Click)"}],text:""}'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:cooked_cod
-  count: 37
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_axe
+  id: minecraft:red_bed
   count: 1
   components:
-    minecraft:repair_cost: '1'
-    minecraft:enchantments: '{"minecraft:efficiency":4,"minecraft:mending":1,"minecraft:unbreaking":3}'
-    minecraft:damage: '675'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_pickaxe
-  count: 1
-  components:
-    minecraft:repair_cost: '1'
-    minecraft:custom_name: '"💎 Fortuny 💎"'
-    minecraft:enchantments: '{"minecraft:efficiency":4,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:unbreaking":3}'
-    minecraft:damage: '72'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_hoe
-  count: 1
-  components:
-    minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1}'
-    minecraft:damage: '27'
-  schema_version: 1
-- null
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:shield
-  count: 1
-  components:
-    minecraft:banner_patterns: '[{color:"cyan",pattern:"minecraft:rhombus"},{color:"light_gray",pattern:"minecraft:stripe_bottom"},{color:"gray",pattern:"minecraft:stripe_center"},{color:"light_gray",pattern:"minecraft:border"},{color:"black",pattern:"minecraft:stripe_middle"},{color:"light_gray",pattern:"minecraft:half_horizontal"},{color:"light_gray",pattern:"minecraft:circle"},{color:"black",pattern:"minecraft:border"}]'
-    minecraft:base_color: '"white"'
-    minecraft:damage: '14'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:trident
-  count: 1
-  components:
-    minecraft:repair_cost: '7'
-    minecraft:custom_name: '"🌊 Wave Crasher 🌊"'
-    minecraft:enchantments: '{"minecraft:impaling":5,"minecraft:mending":1,"minecraft:riptide":3,"minecraft:unbreaking":3}'
-    minecraft:damage: '17'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:chest
-  count: 11
+    minecraft:lore: '[{color:"gray",text:"Click to return to the Hub."}]'
+    minecraft:custom_name: '{extra:[{bold:1b,color:"red",text:"Back to Lobby "},{color:"gray",text:"(Right
+      Click)"}],text:""}'
   schema_version: 1
 - null
 - null
@@ -109,79 +69,24 @@ inventory:
 - null
 - null
 - null
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_boots
-  count: 1
-  components:
-    minecraft:repair_cost: '1'
-    minecraft:enchantments: '{"minecraft:depth_strider":3,"minecraft:mending":1,"minecraft:protection":4,"minecraft:unbreaking":3}'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_leggings
-  count: 1
-  components:
-    minecraft:repair_cost: '3'
-    minecraft:enchantments: '{"minecraft:fire_protection":4,"minecraft:mending":1,"minecraft:swift_sneak":3,"minecraft:unbreaking":3}'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_chestplate
-  count: 1
-  components:
-    minecraft:repair_cost: '1'
-    minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":4,"minecraft:unbreaking":3}'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_helmet
-  count: 1
-  components:
-    minecraft:repair_cost: '1'
-    minecraft:enchantments: '{"minecraft:aqua_affinity":1,"minecraft:mending":1,"minecraft:protection":4,"minecraft:unbreaking":3}'
-  schema_version: 1
+- null
+- null
+- null
+- null
+- null
 - null
 - null
 - null
 armor:
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_boots
-  count: 1
-  components:
-    minecraft:repair_cost: '1'
-    minecraft:enchantments: '{"minecraft:depth_strider":3,"minecraft:mending":1,"minecraft:protection":4,"minecraft:unbreaking":3}'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_leggings
-  count: 1
-  components:
-    minecraft:repair_cost: '3'
-    minecraft:enchantments: '{"minecraft:fire_protection":4,"minecraft:mending":1,"minecraft:swift_sneak":3,"minecraft:unbreaking":3}'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_chestplate
-  count: 1
-  components:
-    minecraft:repair_cost: '1'
-    minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":4,"minecraft:unbreaking":3}'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_helmet
-  count: 1
-  components:
-    minecraft:repair_cost: '1'
-    minecraft:enchantments: '{"minecraft:aqua_affinity":1,"minecraft:mending":1,"minecraft:protection":4,"minecraft:unbreaking":3}'
-  schema_version: 1
+- null
+- null
+- null
+- null
 offhand:
   ==: org.bukkit.inventory.ItemStack
   id: minecraft:air
-  DataVersion: 5023
   schema_version: 1
+  DataVersion: 5023
 enderchest:
 - null
 - null

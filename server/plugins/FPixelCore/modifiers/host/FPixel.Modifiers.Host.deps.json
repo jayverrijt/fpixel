@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "FPixel.Modifiers.Host/1.0.0": {
+        "dependencies": {
+          "FPixel.Modifiers.SDK": "1.0.0"
+        },
+        "runtime": {
+          "FPixel.Modifiers.Host.dll": {}
+        }
+      },
+      "FPixel.Modifiers.SDK/1.0.0": {
+        "runtime": {
+          "FPixel.Modifiers.SDK.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "FPixel.Modifiers.Host/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "FPixel.Modifiers.SDK/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

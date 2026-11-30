@@ -121,24 +121,7 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
     }
 
     @Override
-    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] rawArgs) {
-        String cmdLabel = label.toLowerCase();
-        if (cmdLabel.startsWith("/")) cmdLabel = cmdLabel.substring(1);
-
-        String[] args;
-        if (cmdLabel.contains("fill")) {
-            args = new String[rawArgs.length + 1];
-            args[0] = "fill";
-            System.arraycopy(rawArgs, 0, args, 1, rawArgs.length);
-        } else if (cmdLabel.contains("empty")) {
-            args = new String[rawArgs.length + 1];
-            args[0] = "empty";
-            System.arraycopy(rawArgs, 0, args, 1, rawArgs.length);
-        } else if (cmdLabel.equals("undo")) {
-            args = new String[]{"undo"};
-        } else {
-            args = rawArgs;
-        }
+    public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
 
         if (args.length == 0) {
             if (!checkModPermission(sender)) {
@@ -245,121 +228,18 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
             return handleWorldCommand(sender, args);
         }
 
+        if (sub.equals("modifier") || sub.equals("modifiers")) {
+            return handleModifierCommand(sender, args);
+        }
+
+        if ((sub.equals("fill") || sub.equals("empty") || sub.equals("undo")) && sender instanceof Player player) {
+            player.sendMessage(ChatUtil.colorize("§eGebruik het universele commando: §b/frun " + sub + " §7(voeg §eFPixel Fill/Empty Command §7toe via §b/modifiers§7)."));
+            return true;
+        }
+
         // All other administrative commands require Admin permission (weight >= 90 or OP)
         if (!checkAdminPermission(sender)) {
             sender.sendMessage(ChatUtil.colorize("§cYou do not have permission to execute this command."));
-            return true;
-        }
-
-        // ------------------------------------------
-        // UNIFIED /fpixel fill
-        // ------------------------------------------
-        if (sub.equals("fill")) {
-            if (!(sender instanceof Player player)) {
-                sender.sendMessage("Alleen spelers kunnen /fpixel fill gebruiken.");
-                return true;
-            }
-
-            if (args.length < 3) {
-                ChatUtil.sendMessage(player, "§c§lCHUNK §8» §cGebruik: §e/fpixel fill <startY> <endY> [blok] [all|safe|oneside]");
-                return true;
-            }
-
-            int playerY = player.getLocation().getBlockY();
-            int fromY, toY;
-            try {
-                fromY = parseY(args[1], playerY);
-                toY = parseY(args[2], playerY);
-            } catch (NumberFormatException e) {
-                ChatUtil.sendMessage(player, "§c§lCHUNK §8» §cOngeldige Y-waarden! Gebruik getallen of ~ (bijv. 52 54)");
-                return true;
-            }
-
-            int minY = Math.max(player.getWorld().getMinHeight(), Math.min(fromY, toY));
-            int maxY = Math.min(player.getWorld().getMaxHeight() - 1, Math.max(fromY, toY));
-
-            Material fillMaterial = Material.STONE;
-            String mode = "all";
-
-            for (int i = 3; i < args.length; i++) {
-                String a = args[i].toLowerCase();
-                if (a.equals("all") || a.equals("safe") || a.equals("oneside")) {
-                    mode = a;
-                    continue;
-                }
-                Material m = Material.matchMaterial(args[i]);
-                if (m != null && m.isBlock()) {
-                    fillMaterial = m;
-                }
-            }
-
-            Chunk chunk;
-            Block targetLook = player.getTargetBlockExact(64);
-            if (targetLook != null && player.isSneaking()) {
-                chunk = targetLook.getChunk();
-            } else {
-                chunk = player.getLocation().getChunk();
-            }
-
-            if (mode.equals("safe")) {
-                chunkHandler.fillSafe(player, chunk, minY, maxY, fillMaterial);
-            } else if (mode.equals("oneside")) {
-                chunkHandler.fillOneSide(player, chunk, minY, maxY, fillMaterial);
-            } else {
-                chunkHandler.fillAll(player, chunk, minY, maxY, fillMaterial);
-            }
-            return true;
-        }
-
-        // ------------------------------------------
-        // UNIFIED /fpixel empty
-        // ------------------------------------------
-        if (sub.equals("empty")) {
-            if (!(sender instanceof Player player)) {
-                sender.sendMessage("Alleen spelers kunnen /fpixel empty gebruiken.");
-                return true;
-            }
-
-            Chunk chunk;
-            Block targetLook = player.getTargetBlockExact(64);
-            if (targetLook != null && player.isSneaking()) {
-                chunk = targetLook.getChunk();
-            } else {
-                chunk = player.getLocation().getChunk();
-            }
-
-            if (args.length == 1) {
-                chunkHandler.emptyAll(player, chunk);
-                return true;
-            }
-
-            String option = args[1].toLowerCase();
-            if (option.equals("safe")) {
-                chunkHandler.emptySafe(player, chunk);
-            } else if (option.equals("ignore-water") || option.equals("ignorewater") || option.equals("keepwater")) {
-                chunkHandler.emptyIgnoreWater(player, chunk);
-            } else if (option.equals("ignore-water-and-box") || option.equals("ignorewaterandbox") || option.equals("boxwater")) {
-                chunkHandler.emptyIgnoreWaterAndBox(player, chunk);
-            } else if (option.equals("glass")) {
-                chunkHandler.emptyGlass(player, chunk);
-            } else if (option.equals("sponge") || option.equals("sponges")) {
-                chunkHandler.emptySponge(player, chunk);
-            } else {
-                ChatUtil.sendMessage(player, "§c§lCHUNK §8» §cOnbekende optie: §e" + args[1]);
-                ChatUtil.sendMessage(player, "§7» §eOpties: §fsafe, ignore-water, ignore-water-and-box, glass, sponge");
-            }
-            return true;
-        }
-
-        // ------------------------------------------
-        // UNIFIED /fpixel undo
-        // ------------------------------------------
-        if (sub.equals("undo")) {
-            if (sender instanceof Player player) {
-                chunkHandler.undo(player);
-            } else {
-                sender.sendMessage("Alleen spelers kunnen undo gebruiken.");
-            }
             return true;
         }
 
@@ -1010,6 +890,45 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
         }
 
         sender.sendMessage(ChatUtil.colorize("§cOnbekend map subcommando: " + action));
+        return true;
+    }
+
+    private boolean handleModifierCommand(CommandSender sender, String[] args) {
+        if (!checkAdminPermission(sender)) {
+            sender.sendMessage(ChatUtil.colorize("§cAlleen administrators en RCON hebben toegang tot /fpixel modifier."));
+            return true;
+        }
+        var mm = plugin.getModifierManager();
+        if (mm == null) {
+            sender.sendMessage("ModifierManager is niet beschikbaar.");
+            return true;
+        }
+        if (args.length < 2) {
+            sender.sendMessage(ChatUtil.colorize("§cGebruik: /fpixel modifier <list|install|remove|reload>"));
+            return true;
+        }
+        String action = args[1].toLowerCase();
+        if (action.equals("list")) {
+            sender.sendMessage(ChatUtil.colorize("§6§lFPixel C# Modifiers (" + mm.getRegisteredModifiers().size() + ") §8| §7Host: " + (mm.isHostRunning() ? "§aOnline" : "§cOffline")));
+            for (var m : mm.getRegisteredModifiers()) {
+                sender.sendMessage(ChatUtil.colorize(" §a• " + m.getId() + " §f(" + m.getName() + " v" + m.getVersion() + ") §7by " + m.getAuthor()));
+            }
+            return true;
+        } else if (action.equals("reload")) {
+            mm.loadRegistry();
+            mm.loadAllWorldModifiers();
+            sender.sendMessage(ChatUtil.colorize("§aModifier registry en actieve wereld-modifiers herladen!"));
+            return true;
+        } else if (action.equals("install") && args.length >= 4) {
+            boolean ok = mm.installModifier(args[2], args[3]);
+            sender.sendMessage(ChatUtil.colorize(ok ? "§aModifier " + args[3] + " geïnstalleerd op wereld " + args[2] : "§cKon modifier niet installeren."));
+            return true;
+        } else if (action.equals("remove") && args.length >= 4) {
+            boolean ok = mm.removeModifier(args[2], args[3]);
+            sender.sendMessage(ChatUtil.colorize(ok ? "§cModifier " + args[3] + " verwijderd van wereld " + args[2] : "§cModifier niet gevonden op wereld."));
+            return true;
+        }
+        sender.sendMessage(ChatUtil.colorize("§cGebruik: /fpixel modifier <list|install <uid> <id>|remove <uid> <id>|reload>"));
         return true;
     }
 

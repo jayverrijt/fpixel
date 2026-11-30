@@ -26,6 +26,9 @@
         <button id="nav-btn-home" class="nav-link active" onclick="switchTab('home')">
           Server & Gamemodes
         </button>
+        <button id="nav-btn-exploreModifiers" class="nav-link" onclick="switchTab('exploreModifiers')">
+          Explore Modifiers
+        </button>
         <button id="nav-btn-worlds" class="nav-link auth-required-tab" style="display: none;" onclick="switchTab('worlds')">
           Mijn Werelden
         </button>
@@ -286,6 +289,39 @@
     </section>
 
     <!-- ======================================================== -->
+    <!-- TAB: EXPLORE MODIFIERS (C# GAME MODIFIER FRAMEWORK)       -->
+    <!-- ======================================================== -->
+    <section id="tab-exploreModifiers" class="tab-pane">
+      <div class="panel-header">
+        <div class="panel-header-left">
+          <span class="panel-tag">C# SDK • BEDROCK &amp; JAVA CROSSPLAY</span>
+          <h2>Explore Modifiers</h2>
+          <p>Ontdek en installeer C# game modifiers voor je werelden én voor de lokale FPixel Client Mod. Updates worden automatisch door ons geregeld!</p>
+        </div>
+        <div class="panel-header-right" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <select id="modifier-scope-filter" class="form-input" onchange="filterModifiers()" style="min-width:155px;">
+            <option value="all">Alle Scopes</option>
+            <option value="client">💻 Client-Sided (Lokaal)</option>
+            <option value="server">🌍 Server-Sided (Wereld)</option>
+          </select>
+          <input id="modifier-search" type="text" class="form-input" placeholder="Zoek modifier..." oninput="filterModifiers()" style="min-width:200px;">
+          <button class="btn btn-purple" onclick="openUploadModifierModal()">
+            ➕ Upload C# Modifier
+          </button>
+        </div>
+      </div>
+
+      <div id="modifiers-loading" class="loading-state">
+        <div class="spinner"></div>
+        <span>C# Modifiers laden...</span>
+      </div>
+
+      <div id="modifiers-grid" class="worlds-grid" style="display: none;">
+        <!-- Dynamic Modifier Cards injected by app.js -->
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
     <!-- TAB 3: MAP MAKER CONSOLE                                  -->
     <!-- ======================================================== -->
     <section id="tab-maker" class="tab-pane">
@@ -332,6 +368,9 @@
             <button class="subnav-pill active" onclick="switchStaffTab('reviews')">
               Map Reviews <span id="staff-subnav-review-count" class="counter-badge">0</span>
             </button>
+            <button class="subnav-pill" onclick="switchStaffTab('modifiers')">
+              C# Modifiers <span id="staff-subnav-mod-count" class="counter-badge">0</span>
+            </button>
             <button class="subnav-pill" onclick="switchStaffTab('ranks')">
               Spelers & Rangen
             </button>
@@ -367,6 +406,23 @@
         </div>
 
         <div id="staff-review-grid" class="review-queue-grid">
+          <!-- Injected by app.js -->
+        </div>
+      </div>
+
+      <!-- Sub-section: C# Modifiers CI Review Queue -->
+      <div id="staff-section-modifiers" class="staff-subpane">
+        <div class="section-sub-header">
+          <h3>🧩 C# Modifiers Review &amp; CI Pipeline</h3>
+          <p>Geüploade modifiers worden automatisch door de verificatie-pipeline getest. Je kunt alleen <strong>PASSED</strong> inzendingen goedkeuren (updates gaan direct live zonder loader rebuild).</p>
+        </div>
+
+        <div id="staff-mod-empty" class="empty-state" style="display: none;">
+          <h3>Geen openstaande C# modifiers</h3>
+          <p>Alle geüploade modifiers zijn beoordeeld.</p>
+        </div>
+
+        <div id="staff-mod-grid" class="review-queue-grid">
           <!-- Injected by app.js -->
         </div>
       </div>
@@ -599,6 +655,9 @@
   <nav class="mobile-bottom-bar" id="mobile-bottom-nav" aria-label="Mobiele navigatie">
     <button id="mob-nav-btn-home" class="mob-nav-item active" onclick="switchTab('home')">
       <span class="mob-nav-label">Server</span>
+    </button>
+    <button id="mob-nav-btn-exploreModifiers" class="mob-nav-item" onclick="switchTab('exploreModifiers')">
+      <span class="mob-nav-label">Modifiers</span>
     </button>
     <button id="mob-nav-btn-worlds" class="mob-nav-item auth-required-tab" style="display: none;" onclick="switchTab('worlds')">
       <span class="mob-nav-label">Werelden</span>
@@ -892,6 +951,67 @@
         <div style="margin-top: 16px; text-align: right;">
           <button class="btn btn-secondary" onclick="closeModal('modal-bedrock-errors')">Sluiten</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. WORLD MODIFIERS MODAL (Add / Remove C# Modifiers per World) -->
+  <div id="modal-world-modifiers" class="modal-backdrop" style="display: none;">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3>🧩 Modifiers Beheren: <span id="wm-world-name">...</span></h3>
+        <button class="modal-close" onclick="closeModal('modal-world-modifiers')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="wm-world-uid">
+        <p class="modal-desc">Voeg C# modifiers toe aan deze wereld of verwijder ze. Alle modifiers werken voor zowel Bedrock als Java. Updates worden automatisch door FPixel geregeld.</p>
+        <div id="wm-modifiers-list" style="display:flex; flex-direction:column; gap:10px; max-height:420px; overflow-y:auto;">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. UPLOAD C# MODIFIER MODAL -->
+  <div id="modal-upload-modifier" class="modal-backdrop" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>➕ Upload Eigen C# Modifier</h3>
+        <button class="modal-close" onclick="closeModal('modal-upload-modifier')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Bouw een modifier met de <code>FPixel.Modifiers.SDK</code> in C#, verpak als <code>.fpmod</code> en publiceer voor werelden en de lokale Client Mod.</p>
+        <div class="form-group">
+          <label>Modifier ID (lowercase, bijv. <code>my-modifier</code>):</label>
+          <input type="text" id="up-mod-id" placeholder="my-modifier">
+        </div>
+        <div class="form-group">
+          <label>Naam:</label>
+          <input type="text" id="up-mod-name" placeholder="Mijn Coole Modifier">
+        </div>
+        <div class="form-group">
+          <label>Versie:</label>
+          <input type="text" id="up-mod-version" value="1.0.0">
+        </div>
+        <div class="form-group">
+          <label>Beschrijving:</label>
+          <input type="text" id="up-mod-desc" placeholder="Wat doet deze modifier?">
+        </div>
+        <div class="form-group">
+          <label>Scope (Waar draait deze modifier?):</label>
+          <select id="up-mod-scope" class="form-input">
+            <option value="both">⚡ Client &amp; Server (Overal)</option>
+            <option value="client">💻 Alleen Client-Sided (Lokaal)</option>
+            <option value="server">🌍 Alleen Server-Sided (Wereld)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>.fpmod Package Bestand:</label>
+          <input type="file" id="up-mod-file" accept=".fpmod,.zip">
+        </div>
+        <button class="btn btn-purple btn-block" onclick="submitUploadModifier()">
+          Publiceren naar Explore Modifiers 🚀
+        </button>
       </div>
     </div>
   </div>

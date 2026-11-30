@@ -1,0 +1,160 @@
+{
+  "modifiers": [
+    {
+      "id": "fpixel-empty",
+      "name": "FPixel Empty Command",
+      "version": "1.0.0",
+      "author": "Jay_V0",
+      "description": "Chunk empty modifier: /frun empty [startY endY] [all|liquid] & /frun undo. Zonder Y-waarden wordt de hele chunk geleegd!",
+      "entryAssembly": "FPixelEmpty.dll",
+      "entryType": "FPixel.Modifiers.FPixelEmpty.FPixelEmptyModifier",
+      "bedrockCompatible": true,
+      "javaCompatible": true,
+      "categories": [
+        "Builder",
+        "WorldEdit",
+        "Official"
+      ],
+      "scope": "both",
+      "targetVersion": "26.3",
+      "minSdkVersion": "1.0.0",
+      "packageFile": "fpixel-empty.fpmod"
+    },
+    {
+      "id": "fpixel-fill",
+      "name": "FPixel Fill Command",
+      "version": "1.0.0",
+      "author": "Jay_V0",
+      "description": "Chunk fill modifier: /frun fill <startY> <endY> [blok] [all|safe|oneside] & /frun undo. Werkt voor Bedrock & Java én lokaal!",
+      "entryAssembly": "FPixelFill.dll",
+      "entryType": "FPixel.Modifiers.FPixelFill.FPixelFillModifier",
+      "bedrockCompatible": true,
+      "javaCompatible": true,
+      "categories": [
+        "Builder",
+        "WorldEdit",
+        "Official"
+      ],
+      "scope": "both",
+      "targetVersion": "26.3",
+      "minSdkVersion": "1.0.0",
+      "packageFile": "fpixel-fill.fpmod"
+    },
+    {
+      "id": "double-jump",
+      "name": "DoubleJump Feather",
+      "version": "1.0.0",
+      "author": "FPixelTeam",
+      "description": "Rechts-klik met een Feather (of typ /mod jump) voor een krachtige boost-sprong met particles. Bedrock & Java.",
+      "entryAssembly": "DoubleJump.dll",
+      "entryType": "FPixel.Modifiers.Examples.DoubleJumpModifier",
+      "bedrockCompatible": true,
+      "javaCompatible": true,
+      "categories": [
+        "Movement",
+        "Fun"
+      ],
+      "scope": "both",
+      "targetVersion": "26.3",
+      "minSdkVersion": "1.0.0",
+      "packageFile": "double-jump.fpmod"
+    },
+    {
+      "id": "fpixel-essential-suite",
+      "name": "FPixel Essential QoL & Social",
+      "version": "1.0.0",
+      "author": "FPixelTeam",
+      "description": "Client-sided Essential-stijl features: Fullbright/Gamma boost, FOV Zoom toggle, Snelle Coördinaten HUD & /mod essential menu.",
+      "entryAssembly": "FPixelEssentialSuite.dll",
+      "entryType": "FPixel.Modifiers.Essential.FPixelEssentialModifier",
+      "bedrockCompatible": true,
+      "javaCompatible": true,
+      "categories": [
+        "Client",
+        "QoL",
+        "Social"
+      ],
+      "scope": "client",
+      "targetVersion": "26.3",
+      "minSdkVersion": "1.0.0",
+      "packageFile": "fpixel-essential-suite.fpmod"
+    },
+    {
+      "id": "fpixel-sodium-boost",
+      "name": "FPixel Sodium FPS Boost",
+      "version": "1.0.0",
+      "author": "FPixelTeam",
+      "description": "Client-sided Sodium-stijl FPS & render optimalisaties: slimme chunk/entity culling, particle reductie, smooth FPS en /mod sodium profielen.",
+      "entryAssembly": "FPixelSodiumBoost.dll",
+      "entryType": "FPixel.Modifiers.Sodium.FPixelSodiumModifier",
+      "bedrockCompatible": true,
+      "javaCompatible": true,
+      "categories": [
+        "Performance",
+        "Client",
+        "Optimization"
+      ],
+      "scope": "client",
+      "targetVersion": "26.3",
+      "minSdkVersion": "1.0.0",
+      "packageFile": "fpixel-sodium-boost.fpmod"
+    },
+    {
+      "id": "timber-chop",
+      "name": "TimberChop",
+      "version": "1.0.0",
+      "author": "FPixelTeam",
+      "description": "Hak de onderste stam van een boom om de hele boom in één keer om te hakken. Cross-platform Bedrock & Java.",
+      "entryAssembly": "TimberChop.dll",
+      "entryType": "FPixel.Modifiers.Examples.TimberChopModifier",
+      "bedrockCompatible": true,
+      "javaCompatible": true,
+      "categories": [
+        "Survival",
+        "QoL"
+      ],
+      "scope": "both",
+      "targetVersion": "26.3",
+      "minSdkVersion": "1.0.0",
+      "packageFile": "timber-chop.fpmod"
+    },
+    {
+      "id": "vein-miner",
+      "name": "VeinMiner",
+      "version": "1.0.0",
+      "author": "FPixelTeam",
+      "description": "Sneak terwijl je een erts hakt om de hele ader direct mee te minen. Werkt op Bedrock & Java!",
+      "entryAssembly": "VeinMiner.dll",
+      "entryType": "FPixel.Modifiers.Examples.VeinMinerModifier",
+      "bedrockCompatible": true,
+      "javaCompatible": true,
+      "categories": [
+        "Survival",
+        "QoL"
+      ],
+      "scope": "both",
+      "targetVersion": "26.3",
+      "minSdkVersion": "1.0.0",
+      "packageFile": "vein-miner.fpmod"
+    },
+    {
+      "id": "welcome-starter",
+      "name": "Welcome & Starter Menu",
+      "version": "1.0.0",
+      "author": "FPixelTeam",
+      "description": "Toont een welkomsttitel bij het joinen en geeft toegang tot een cross-platform Starter Kit menu (/mod starter) voor Bedrock & Java.",
+      "entryAssembly": "WelcomeStarter.dll",
+      "entryType": "FPixel.Modifiers.Examples.WelcomeStarterModifier",
+      "bedrockCompatible": true,
+      "javaCompatible": true,
+      "categories": [
+        "Utility",
+        "UI"
+      ],
+      "scope": "server",
+      "targetVersion": "26.3",
+      "minSdkVersion": "1.0.0",
+      "packageFile": "welcome-starter.fpmod"
+    }
+  ]
+}

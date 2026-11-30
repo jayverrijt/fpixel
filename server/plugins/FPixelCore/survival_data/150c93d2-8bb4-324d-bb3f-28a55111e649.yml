@@ -1,12 +1,12 @@
 location:
-  world: world_nether
-  x: 128.9797883203307
-  y: 49.0
-  z: -29.583731569571075
-  yaw: 64.92878
-  pitch: 21.715973
+  world: survival
+  x: -941.5
+  y: 62.9375
+  z: -183.5
+  yaw: 71.28265
+  pitch: -8.558033
 level: 72
-exp: 0.018799283
+exp: 0.053493153
 health: 20.0
 food: 20
 inventory:
@@ -17,7 +17,7 @@ inventory:
   components:
     minecraft:repair_cost: '15'
     minecraft:enchantments: '{"minecraft:fire_aspect":2,"minecraft:knockback":2,"minecraft:looting":3,"minecraft:sharpness":5,"minecraft:unbreaking":3}'
-    minecraft:damage: '466'
+    minecraft:damage: '467'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -35,18 +35,18 @@ inventory:
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:stone_brick_wall
-  count: 57
+  id: minecraft:wheat
+  count: 64
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:oak_log
-  count: 40
+  id: minecraft:wheat_seeds
+  count: 64
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:cobblestone
-  count: 4
+  id: minecraft:wheat_seeds
+  count: 63
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -59,13 +59,13 @@ inventory:
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:spruce_fence_gate
-  count: 1
+  id: minecraft:wheat_seeds
+  count: 64
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:carrot
-  count: 1
+  id: minecraft:wheat
+  count: 45
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -104,8 +104,8 @@ inventory:
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:spider_eye
-  count: 2
+  id: minecraft:cooked_porkchop
+  count: 4
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -154,8 +154,8 @@ inventory:
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:string
-  count: 3
+  id: minecraft:leather
+  count: 4
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023

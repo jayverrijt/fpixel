@@ -2,7 +2,9 @@ package net.fpixel.worlds;
 
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,6 +22,7 @@ public class PlayerWorld {
     private String generatorType = "NORMAL"; // NORMAL, SKYBLOCK, ONEBLOCK
     private boolean publicWorld = false;
     private Map<String, Boolean> sharedPlayers = new HashMap<>(); // username/UUID -> canCheat
+    private List<String> installedModifiers = new ArrayList<>(); // C# modifier IDs installed in this world
     private boolean locked;
     private boolean initialized = false;
 
@@ -132,4 +135,30 @@ public class PlayerWorld {
 
     public boolean isInitialized() { return initialized; }
     public void setInitialized(boolean initialized) { this.initialized = initialized; }
+
+    public List<String> getInstalledModifiers() {
+        if (installedModifiers == null) installedModifiers = new ArrayList<>();
+        return installedModifiers;
+    }
+
+    public void setInstalledModifiers(List<String> installedModifiers) {
+        this.installedModifiers = installedModifiers != null ? new ArrayList<>(installedModifiers) : new ArrayList<>();
+    }
+
+    public boolean hasModifier(String modifierId) {
+        if (modifierId == null || installedModifiers == null) return false;
+        return installedModifiers.stream().anyMatch(m -> m.equalsIgnoreCase(modifierId));
+    }
+
+    public boolean addModifier(String modifierId) {
+        if (modifierId == null || modifierId.isBlank()) return false;
+        if (hasModifier(modifierId)) return false;
+        getInstalledModifiers().add(modifierId);
+        return true;
+    }
+
+    public boolean removeModifier(String modifierId) {
+        if (modifierId == null || installedModifiers == null) return false;
+        return installedModifiers.removeIf(m -> m.equalsIgnoreCase(modifierId));
+    }
 }

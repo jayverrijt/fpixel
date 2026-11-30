@@ -3,76 +3,45 @@ location:
   x: 1311.6265
   y: 55.0
   z: 109.38728
-  yaw: 173.88873
-  pitch: 0.23225403
+  yaw: 142.61469
+  pitch: 15.586334
 level: 6
 exp: 0.31578952
 health: 20.0
-food: 15
+food: 20
 inventory:
-- null
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:stone_brick_wall
-  count: 12
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:chest
-  count: 1
-  schema_version: 1
-- null
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:stone
-  count: 1
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:water_bucket
-  count: 1
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:magma_block
-  count: 1
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:lava_bucket
-  count: 1
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:glass
-  count: 1
-  schema_version: 1
-- null
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_sword
+  id: minecraft:compass
   count: 1
   components:
-    minecraft:damage: '189'
+    minecraft:lore: '[{color:"gray",text:"Click to teleport to an alive player."}]'
+    minecraft:custom_name: '{extra:[{bold:1b,color:"green",text:"Teleporter "},{color:"gray",text:"(Right
+      Click)"}],text:""}'
   schema_version: 1
+- null
+- null
+- null
+- null
+- null
+- null
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:diamond_pickaxe
+  id: minecraft:paper
   count: 1
   components:
-    minecraft:damage: '226'
+    minecraft:lore: '[{color:"gray",text:"Click to queue for another match."}]'
+    minecraft:custom_name: '{extra:[{bold:1b,color:"aqua",text:"Play Again "},{color:"gray",text:"(Right
+      Click)"}],text:""}'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:diamond_shovel
+  id: minecraft:red_bed
   count: 1
   components:
-    minecraft:damage: '78'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:bone
-  count: 2
+    minecraft:lore: '[{color:"gray",text:"Click to return to the Hub."}]'
+    minecraft:custom_name: '{extra:[{bold:1b,color:"red",text:"Back to Lobby "},{color:"gray",text:"(Right
+      Click)"}],text:""}'
   schema_version: 1
 - null
 - null
@@ -90,90 +59,34 @@ inventory:
 - null
 - null
 - null
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:sulfur_spike
-  count: 2
-  schema_version: 1
 - null
 - null
 - null
 - null
 - null
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_boots
-  count: 1
-  components:
-    minecraft:damage: '80'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_leggings
-  count: 1
-  components:
-    minecraft:damage: '102'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_chestplate
-  count: 1
-  components:
-    minecraft:damage: '102'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_helmet
-  count: 1
-  components:
-    minecraft:damage: '103'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:shield
-  count: 1
-  components:
-    minecraft:damage: '138'
-  schema_version: 1
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
 - null
 - null
 armor:
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_boots
-  count: 1
-  components:
-    minecraft:damage: '80'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_leggings
-  count: 1
-  components:
-    minecraft:damage: '102'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_chestplate
-  count: 1
-  components:
-    minecraft:damage: '102'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:diamond_helmet
-  count: 1
-  components:
-    minecraft:damage: '103'
-  schema_version: 1
+- null
+- null
+- null
+- null
 offhand:
   ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:shield
-  count: 1
-  components:
-    minecraft:damage: '138'
+  id: minecraft:air
   schema_version: 1
+  DataVersion: 5023
 enderchest:
 - null
 - null

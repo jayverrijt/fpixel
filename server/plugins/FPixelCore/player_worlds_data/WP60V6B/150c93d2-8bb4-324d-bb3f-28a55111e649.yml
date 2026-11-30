@@ -1,5 +1,18 @@
 inventory:
-- null
+- ==: org.bukkit.inventory.ItemStack
+  DataVersion: 5023
+  id: minecraft:iron_block
+  count: 1
+  components:
+    minecraft:lore: '[{extra:[{color:"gray",text:"ID: "},{color:"white",text:"fpixel-fill
+      "},{color:"dark_gray",text:"| "},{color:"gray",text:"v1.0.0"}],text:""},{extra:[{color:"gray",text:"Maker:
+      "},{color:"yellow",text:"Jay_V0"}],text:""},{extra:[{color:"gray",text:"Crossplay:
+      "},{color:"aqua",text:"Bedrock & Java"}],text:""},"",{color:"gray",text:"Chunk
+      fill modifier: /frun fill <startY> <endY> [blok] [all|safe|oneside] & /frun
+      undo. Werkt voor Bedrock & Java én lokaal!"},"",{color:"yellow",text:"➕ Klik
+      om toe te voegen"}]'
+    minecraft:custom_name: '{bold:1b,color:"white",text:"FPixel Fill Command"}'
+  schema_version: 1
 - null
 - null
 - null
@@ -50,8 +63,8 @@ armor:
 offhand:
   ==: org.bukkit.inventory.ItemStack
   schema_version: 1
-  DataVersion: 5023
   id: minecraft:air
+  DataVersion: 5023
 enderchest:
 - null
 - null
@@ -82,7 +95,7 @@ enderchest:
 - null
 exp: 0.0
 level: 0
-health: 20.0
+health: 19.0
 food: 20
-saturation: 20.0
+saturation: 11.0
 gamemode: ADVENTURE
