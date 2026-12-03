@@ -1,7 +1,7 @@
 name: SmileyGaming27
-coins: 7279
-level: 1
-experience: 0
+coins: 7379
+level: 2
+experience: 100
 visibility: ALL
 stats:
   bedwars:
@@ -14,9 +14,9 @@ stats:
     wins: 9
     losses: 1
   sumo:
-    wins: 7
+    wins: 8
     losses: 6
-    streak: 0
+    streak: 1
   murdermystery:
     wins: 12
   prophunt:
