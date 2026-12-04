@@ -1,6 +1,6 @@
 name: Jay_V0
-coins: 7780
-level: 2
+coins: 9530
+level: 1
 experience: 0
 visibility: VIPS
 stats:
@@ -11,11 +11,11 @@ stats:
     finalKills: 1
     bedsBroken: 4
   tntrun:
-    wins: 7
+    wins: 12
     losses: 0
   sumo:
     wins: 17
-    losses: 7
+    losses: 9
     streak: 0
   murdermystery:
     wins: 16

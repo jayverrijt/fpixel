@@ -387,8 +387,56 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
                 }
             } else if (mode.equals("status")) {
                 sender.sendMessage(ChatUtil.colorize("§c§l[SCUFFED] §eStatus: " + (scuffed.isEnabled() ? "§a§lAAN" : "§c§lUIT")));
+            } else if (mode.equals("list")) {
+                sender.sendMessage(ChatUtil.colorize("§c§l[SCUFFED] §eAlle Modifiers:"));
+                for (var m : net.fpixel.game.scuffed.ScuffedModeManager.Modifier.values()) {
+                    String tag = scuffed.getForcedOn().contains(m) ? "§a[FORCED ON]"
+                            : (scuffed.getForcedOff().contains(m) ? "§c[FORCED OFF]" : "§7[RANDOM]");
+                    sender.sendMessage(ChatUtil.colorize(" §8• §f" + m.name() + " " + tag + " §7- " + m.getDescription()));
+                }
+            } else if (mode.equals("force")) {
+                if (args.length < 4) {
+                    sender.sendMessage(ChatUtil.colorize("§cGebruik: §e/fpixel scuffed force <MODIFIER|ALL> <on|off|auto>"));
+                    return true;
+                }
+                String modArg = args[2].toUpperCase();
+                String stateArg = args[3].toLowerCase();
+                if (modArg.equals("ALL")) {
+                    if (stateArg.equals("auto") || stateArg.equals("clear")) {
+                        scuffed.clearAllForcedModifiers();
+                        sender.sendMessage(ChatUtil.colorize("§c§l[SCUFFED] §eAlle geforceerde modifiers gereset naar §7RANDOM§e."));
+                    } else if (stateArg.equals("on") || stateArg.equals("off")) {
+                        boolean on = stateArg.equals("on");
+                        for (var m : net.fpixel.game.scuffed.ScuffedModeManager.Modifier.values()) {
+                            scuffed.forceModifier(m, on);
+                        }
+                        sender.sendMessage(ChatUtil.colorize("§c§l[SCUFFED] §eAlle modifiers geforceerd op " + (on ? "§aAAN" : "§cUIT") + "§e."));
+                    } else {
+                        sender.sendMessage(ChatUtil.colorize("§cGebruik: §e/fpixel scuffed force ALL <on|off|auto>"));
+                    }
+                    return true;
+                }
+                net.fpixel.game.scuffed.ScuffedModeManager.Modifier target;
+                try {
+                    target = net.fpixel.game.scuffed.ScuffedModeManager.Modifier.valueOf(modArg);
+                } catch (IllegalArgumentException e) {
+                    sender.sendMessage(ChatUtil.colorize("§cOnbekende modifier: §e" + modArg + "§c. Typ §e/fpixel scuffed list"));
+                    return true;
+                }
+                if (stateArg.equals("on") || stateArg.equals("true")) {
+                    scuffed.forceModifier(target, true);
+                    sender.sendMessage(ChatUtil.colorize("§c§l[SCUFFED] §f" + target.name() + " §ageforceerd AAN§e!"));
+                } else if (stateArg.equals("off") || stateArg.equals("false")) {
+                    scuffed.forceModifier(target, false);
+                    sender.sendMessage(ChatUtil.colorize("§c§l[SCUFFED] §f" + target.name() + " §cgeforceerd UIT§e!"));
+                } else if (stateArg.equals("auto") || stateArg.equals("clear")) {
+                    scuffed.clearForcedModifier(target);
+                    sender.sendMessage(ChatUtil.colorize("§c§l[SCUFFED] §f" + target.name() + " §7teruggezet naar RANDOM§e."));
+                } else {
+                    sender.sendMessage(ChatUtil.colorize("§cGebruik: §e/fpixel scuffed force <MODIFIER|ALL> <on|off|auto>"));
+                }
             } else {
-                sender.sendMessage(ChatUtil.colorize("§cGebruik: §e/fpixel scuffed [on|off|status]"));
+                sender.sendMessage(ChatUtil.colorize("§cGebruik: §e/fpixel scuffed [on|off|status|list|force <MODIFIER|ALL> <on|off|auto>]"));
             }
             return true;
         } else if (sub.equals("watchdog") || sub.equals("wd")) {
@@ -1109,7 +1157,14 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
             list.addAll(Arrays.asList("scuffed", "test", "play", "map", "parkour", "watchdog", "approve", "disable", "fill", "empty", "undo", "import", "update", "backup", "rebuildhub", "setlobby", "buildmaps", "list", "addcoins", "reload"));
         } else if (args[0].equalsIgnoreCase("scuffed")) {
             if (args.length == 2) {
-                list.addAll(Arrays.asList("on", "off", "status"));
+                list.addAll(Arrays.asList("on", "off", "status", "list", "force"));
+            } else if (args.length == 3 && args[1].equalsIgnoreCase("force")) {
+                list.add("ALL");
+                for (var m : net.fpixel.game.scuffed.ScuffedModeManager.Modifier.values()) {
+                    list.add(m.name());
+                }
+            } else if (args.length == 4 && args[1].equalsIgnoreCase("force")) {
+                list.addAll(Arrays.asList("on", "off", "auto"));
             }
         } else if (args[0].equalsIgnoreCase("watchdog") || args[0].equalsIgnoreCase("wd")) {
             if (args.length == 2) {

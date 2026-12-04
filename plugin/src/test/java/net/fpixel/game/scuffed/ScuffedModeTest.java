@@ -54,4 +54,36 @@ class ScuffedModeTest {
         manager.setEnabled(false);
         assertFalse(manager.isEnabled());
     }
+
+    @Test
+    void forceModifierAndCritLightningCapWorkCorrectly() {
+        FPixelPlugin plugin = BukkitTestHarness.createStubPlugin();
+        ScuffedModeManager manager = new ScuffedModeManager(plugin);
+        World world = BukkitTestHarness.createWorld("scuffed_force_world");
+        DummyArena arena = new DummyArena(plugin, world);
+
+        manager.setEnabled(true);
+        manager.forceModifier(ScuffedModeManager.Modifier.GLASS_CANNON, true);
+        manager.forceModifier(ScuffedModeManager.Modifier.ANTI_GRAVITY, true);
+        manager.forceModifier(ScuffedModeManager.Modifier.HOT_POTATO, false);
+
+        manager.onArenaStart(arena);
+        assertTrue(manager.hasModifier(arena, ScuffedModeManager.Modifier.GLASS_CANNON));
+        assertTrue(manager.hasModifier(arena, ScuffedModeManager.Modifier.ANTI_GRAVITY));
+        assertFalse(manager.hasModifier(arena, ScuffedModeManager.Modifier.HOT_POTATO));
+
+        // Verify Crit Lightning never exceeds 7.0 hit points even with high base damage
+        Player attacker = BukkitTestHarness.createPlayer("Attacker", java.util.UUID.randomUUID(), world);
+        Player victim = BukkitTestHarness.createPlayer("Victim", java.util.UUID.randomUUID(), world);
+        var ds = BukkitTestHarness.proxy(org.bukkit.damage.DamageSource.class, (m, args) -> null);
+        for (int i = 0; i < 30; i++) {
+            @SuppressWarnings("deprecation")
+            var dmg = new org.bukkit.event.entity.EntityDamageByEntityEvent(
+                    attacker, victim, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK, ds, 10.0);
+            manager.onPlayerDamage(arena, dmg);
+            if (dmg.getDamage() != 10.0) {
+                assertTrue(dmg.getFinalDamage() <= 7.0, "Crit lightning finalDamage must be <= 7.0, got " + dmg.getFinalDamage());
+            }
+        }
+    }
 }

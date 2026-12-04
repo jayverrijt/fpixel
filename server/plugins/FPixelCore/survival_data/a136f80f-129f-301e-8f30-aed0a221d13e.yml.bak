@@ -3,8 +3,8 @@ location:
   x: 370.44247107878647
   y: -50.0
   z: -736.7694170164633
-  yaw: -51.26956
-  pitch: 16.028957
+  yaw: -51.687912
+  pitch: -28.028858
 level: 55
 exp: 0.7698176
 health: 20.0
@@ -84,9 +84,9 @@ armor:
 - null
 offhand:
   ==: org.bukkit.inventory.ItemStack
-  id: minecraft:air
   schema_version: 1
   DataVersion: 5023
+  id: minecraft:air
 enderchest:
 - null
 - null

@@ -36,7 +36,7 @@ public class ScuffedModeManager {
         INSTABOOM_TNT("§c§lInstaboom TNT", "TNT explodes almost immediately on placement!"),
         KNOCKBACK_STICK("§d§lYeet Stick X", "Everyone spawns with a Knockback X stick!"),
         INSANE_HEALTH("§a§lInsane Health Pool", "Every player gets 200 HP (100 hearts)!"),
-        ANTI_GRAVITY("§b§lAnti-Gravity", "Moon jump & periodic zero-gravity levitation waves!"),
+        ANTI_GRAVITY("§b§lAnti-Gravity", "Low gravity & moon jumps via player attributes!"),
         TURBO_SPEED("§e§lTurbo Speed V", "Permanent Speed IV + Haste IV!"),
         EXPLOSIVE_PROJECTILES("§6§lRPG Projectiles", "Arrows and snowballs explode on impact!"),
         PLAYER_SWAP("§5§lChaos Swap", "Randomly swaps two alive players every 20 seconds!"),
@@ -47,7 +47,7 @@ public class ScuffedModeManager {
         CREEPER_RAIN("§2§lCreeper Rain", "Creepers randomly fall from the sky near players!"),
         POTION_ROULETTE("§d§lPotion Roulette", "Random chaotic potion effects every 16 seconds!"),
         TRAMPOLINE_BOUNCE("§a§lTrampoline Chaos", "Randomly launches players sky-high!"),
-        GLASS_CANNON("§c§lCrit Lightning", "20% chance for a 5x damage lightning strike!"),
+        GLASS_CANNON("§c§lCrit Lightning", "20% chance for a lightning crit (max 7 HP damage)!"),
         HOT_POTATO("§6§lHot Potato", "Pass the glowing potato by hitting someone before it explodes!");
 
         private final String displayName;
@@ -66,6 +66,8 @@ public class ScuffedModeManager {
     private final Random rng = new Random();
     private boolean enabled = false;
     private final Map<String, Set<Modifier>> arenaModifiers = new ConcurrentHashMap<>();
+    private final Set<Modifier> forcedOn = EnumSet.noneOf(Modifier.class);
+    private final Set<Modifier> forcedOff = EnumSet.noneOf(Modifier.class);
     private final Map<String, UUID> hotPotatoHolder = new ConcurrentHashMap<>();
     private final Map<String, Integer> hotPotatoTimer = new ConcurrentHashMap<>();
 
@@ -116,18 +118,97 @@ public class ScuffedModeManager {
         return getActiveModifiers(arena).contains(mod);
     }
 
+    public Set<Modifier> getForcedOn() {
+        return Collections.unmodifiableSet(forcedOn);
+    }
+
+    public Set<Modifier> getForcedOff() {
+        return Collections.unmodifiableSet(forcedOff);
+    }
+
+    /**
+     * Forces a specific modifier ON or OFF for testing purposes.
+     * Immediately updates any currently running IN_GAME arenas.
+     */
+    public void forceModifier(Modifier mod, boolean on) {
+        if (mod == null) return;
+        if (on) {
+            forcedOff.remove(mod);
+            forcedOn.add(mod);
+        } else {
+            forcedOn.remove(mod);
+            forcedOff.add(mod);
+        }
+
+        if (plugin.getGameManager() != null) {
+            for (Arena arena : plugin.getGameManager().getArenas()) {
+                if (arena.getState() != GameState.IN_GAME) continue;
+                Set<Modifier> mods = arenaModifiers.computeIfAbsent(arena.getId().toLowerCase(), k -> EnumSet.noneOf(Modifier.class));
+                if (on) {
+                    if (mods.add(mod)) {
+                        for (Player p : arena.getBukkitPlayers()) {
+                            applyStartModifiers(p, EnumSet.of(mod));
+                        }
+                    }
+                } else {
+                    if (mods.remove(mod)) {
+                        for (Player p : arena.getBukkitPlayers()) {
+                            resetModifierEffect(p, mod);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public void clearForcedModifier(Modifier mod) {
+        if (mod == null) return;
+        forcedOn.remove(mod);
+        forcedOff.remove(mod);
+    }
+
+    public void clearAllForcedModifiers() {
+        forcedOn.clear();
+        forcedOff.clear();
+    }
+
+    private void resetModifierEffect(Player player, Modifier mod) {
+        if (player == null) return;
+        switch (mod) {
+            case ANTI_GRAVITY -> resetGravityAttributes(player);
+            case INSANE_HEALTH -> {
+                setMaxHealth(player, 20.0);
+                if (player.getHealth() > 20.0) player.setHealth(20.0);
+            }
+            case PYM_PARTICLES -> setScale(player, 1.0);
+            case TURBO_SPEED -> {
+                player.removePotionEffect(PotionEffectType.SPEED);
+                player.removePotionEffect(PotionEffectType.HASTE);
+            }
+            default -> {}
+        }
+    }
+
     /**
      * Rolls a chaotic set of modifiers for an arena at match start and applies initial player effects.
      */
     public void onArenaStart(Arena arena) {
         if (!enabled || arena == null) return;
 
-        List<Modifier> pool = new ArrayList<>(Arrays.asList(Modifier.values()));
-        Collections.shuffle(pool, rng);
-        int count = 4 + rng.nextInt(3); // 4 to 6 modifiers per match
         Set<Modifier> chosen = EnumSet.noneOf(Modifier.class);
-        for (int i = 0; i < Math.min(count, pool.size()); i++) {
-            chosen.add(pool.get(i));
+        chosen.addAll(forcedOn);
+
+        List<Modifier> pool = new ArrayList<>();
+        for (Modifier m : Modifier.values()) {
+            if (!forcedOn.contains(m) && !forcedOff.contains(m)) {
+                pool.add(m);
+            }
+        }
+        Collections.shuffle(pool, rng);
+        int targetCount = Math.max(chosen.size(), 4 + rng.nextInt(3)); // 4 to 6 modifiers per match
+        for (Modifier m : pool) {
+            if (chosen.size() >= targetCount) break;
+            chosen.add(m);
         }
         arenaModifiers.put(arena.getId().toLowerCase(), chosen);
 
@@ -159,8 +240,7 @@ public class ScuffedModeManager {
         }
 
         if (mods.contains(Modifier.ANTI_GRAVITY)) {
-            player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 20 * 600, 4, false, false));
-            player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 20 * 600, 0, false, false));
+            setGravityAttributes(player, 0.025, 0.68, 12.0);
         }
 
         if (mods.contains(Modifier.TURBO_SPEED)) {
@@ -184,12 +264,18 @@ public class ScuffedModeManager {
         List<Player> alive = arena.getBukkitPlayers();
         if (alive.isEmpty()) return;
 
-        // Periodic zero-gravity levitation burst
+        // Periodic zero-gravity wave using Gravity attribute (no potion effects)
         if (mods.contains(Modifier.ANTI_GRAVITY) && gameTime > 0 && gameTime % 15 == 0) {
             for (Player p : alive) {
-                p.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 40, 1, false, false));
+                setAttribute(p, Attribute.GRAVITY, 0.006);
                 ChatUtil.sendActionBar(p, "§b§l☁ ZERO-G WAVE!");
             }
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!enabled || arena.getState() != GameState.IN_GAME || !hasModifier(arena, Modifier.ANTI_GRAVITY)) return;
+                for (Player p : arena.getBukkitPlayers()) {
+                    setAttribute(p, Attribute.GRAVITY, 0.025);
+                }
+            }, 40L);
         }
 
         // Chaos Swap every 20 seconds
@@ -342,12 +428,19 @@ public class ScuffedModeManager {
         }
 
         if (mods.contains(Modifier.GLASS_CANNON) && event.getEntity() instanceof Player victim && rng.nextInt(100) < 20) {
-            event.setDamage(event.getDamage() * 5.0);
+            double boosted = Math.min(event.getDamage() * 2.0, 20.0);
+            event.setDamage(boosted);
+            double finalDmg = event.getFinalDamage();
+            if (finalDmg > 7.0) {
+                event.setDamage(boosted * (7.0 / finalDmg));
+            } else if (finalDmg <= 0.0) {
+                event.setDamage(Math.min(boosted, 7.0));
+            }
             if (victim.getWorld() != null) {
                 victim.getWorld().strikeLightningEffect(victim.getLocation());
             }
             if (event.getDamager() instanceof Player attacker) {
-                ChatUtil.sendActionBar(attacker, "§c§l⚡ 5x CRIT STRIKE!");
+                ChatUtil.sendActionBar(attacker, "§c§l⚡ CRIT LIGHTNING! (Max 7 HP)");
             }
         }
 
@@ -383,9 +476,27 @@ public class ScuffedModeManager {
             player.setHealth(20.0);
         }
         setScale(player, 1.0);
+        resetGravityAttributes(player);
         for (PotionEffect effect : player.getActivePotionEffects()) {
             player.removePotionEffect(effect.getType());
         }
+    }
+
+    private void setGravityAttributes(Player player, double gravity, double jumpStrength, double safeFallDistance) {
+        setAttribute(player, Attribute.GRAVITY, gravity);
+        setAttribute(player, Attribute.JUMP_STRENGTH, jumpStrength);
+        setAttribute(player, Attribute.SAFE_FALL_DISTANCE, safeFallDistance);
+    }
+
+    private void resetGravityAttributes(Player player) {
+        setGravityAttributes(player, 0.08, 0.42, 3.0);
+    }
+
+    private void setAttribute(Player player, Attribute attribute, double value) {
+        try {
+            AttributeInstance attr = player.getAttribute(attribute);
+            if (attr != null) attr.setBaseValue(value);
+        } catch (Throwable ignored) {}
     }
 
     private void applyRandomScale(Player player) {
