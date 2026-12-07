@@ -1,12 +1,12 @@
 location:
   world: survival
-  x: -941.5
-  y: 62.9375
-  z: -183.5
-  yaw: 71.28265
-  pitch: -8.558033
+  x: -954.9193029475581
+  y: 58.0
+  z: -147.61376972200432
+  yaw: 108.172
+  pitch: 23.982346
 level: 72
-exp: 0.053493153
+exp: 0.07390132
 health: 20.0
 food: 20
 inventory:
@@ -17,7 +17,7 @@ inventory:
   components:
     minecraft:repair_cost: '15'
     minecraft:enchantments: '{"minecraft:fire_aspect":2,"minecraft:knockback":2,"minecraft:looting":3,"minecraft:sharpness":5,"minecraft:unbreaking":3}'
-    minecraft:damage: '467'
+    minecraft:damage: '469'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -100,7 +100,7 @@ inventory:
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:gunpowder
-  count: 6
+  count: 9
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -120,7 +120,7 @@ inventory:
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:arrow
-  count: 3
+  count: 5
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
