@@ -410,7 +410,9 @@ public class ScuffedModeManager {
                 };
                 ItemStack drop = new ItemStack(loot[rng.nextInt(loot.length)], 1);
                 var item = victim.getWorld().dropItemNaturally(victim.getLocation().add(0, 1, 0), drop);
-                item.setVelocity(new Vector((rng.nextDouble() - 0.5) * 0.6, 0.5, (rng.nextDouble() - 0.5) * 0.6));
+                if (item != null) {
+                    item.setVelocity(new Vector((rng.nextDouble() - 0.5) * 0.6, 0.5, (rng.nextDouble() - 0.5) * 0.6));
+                }
             } else if (rng.nextInt(100) < 10) {
                 victim.getWorld().spawnEntity(victim.getLocation().add(0, 1, 0), EntityType.CHICKEN);
             }
