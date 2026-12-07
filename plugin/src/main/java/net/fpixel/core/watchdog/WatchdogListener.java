@@ -37,6 +37,12 @@ public class WatchdogListener implements Listener {
     private final Map<UUID, Long> lastBreakTime = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> breakCount = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastBlockPlaceTime = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastTeleportOrJoinTime = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastVelocityTime = new ConcurrentHashMap<>();
+
+    private static final long TELEPORT_GRACE_MS = 3000L;
+    private static final long VELOCITY_GRACE_MS = 2500L;
+    private static final double MAX_VALID_MOVE_DELTA = 10.0;
 
     public WatchdogListener(FPixelPlugin plugin, WatchdogManager watchdog) {
         this.plugin = plugin;
@@ -52,6 +58,9 @@ public class WatchdogListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        UUID uid = player.getUniqueId();
+        lastTeleportOrJoinTime.put(uid, System.currentTimeMillis());
+        airTicks.put(uid, 0);
         watchdog.registerPlayer(player);
 
         // Verify client brand after 5 ticks when client packet is delivered
@@ -81,7 +90,45 @@ public class WatchdogListener implements Listener {
         airTicks.remove(uid);
         lastBreakTime.remove(uid);
         breakCount.remove(uid);
+        lastBlockPlaceTime.remove(uid);
+        lastTeleportOrJoinTime.remove(uid);
+        lastVelocityTime.remove(uid);
         watchdog.unregisterPlayer(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(PlayerTeleportEvent event) {
+        UUID uid = event.getPlayer().getUniqueId();
+        lastTeleportOrJoinTime.put(uid, System.currentTimeMillis());
+        airTicks.put(uid, 0);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRespawn(PlayerRespawnEvent event) {
+        UUID uid = event.getPlayer().getUniqueId();
+        lastTeleportOrJoinTime.put(uid, System.currentTimeMillis());
+        airTicks.put(uid, 0);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        UUID uid = event.getPlayer().getUniqueId();
+        lastTeleportOrJoinTime.put(uid, System.currentTimeMillis());
+        airTicks.put(uid, 0);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onVelocity(PlayerVelocityEvent event) {
+        UUID uid = event.getPlayer().getUniqueId();
+        lastVelocityTime.put(uid, System.currentTimeMillis());
+        airTicks.put(uid, 0);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onToggleFlight(PlayerToggleFlightEvent event) {
+        UUID uid = event.getPlayer().getUniqueId();
+        lastVelocityTime.put(uid, System.currentTimeMillis());
+        airTicks.put(uid, 0);
     }
 
     /**
@@ -114,12 +161,25 @@ public class WatchdogListener implements Listener {
         Location from = event.getFrom();
         Location to = event.getTo();
         if (to == null) return;
+        if (from.getWorld() == null || !from.getWorld().equals(to.getWorld())) {
+            airTicks.put(player.getUniqueId(), 0);
+            return;
+        }
+
+        UUID uid = player.getUniqueId();
+        long now = System.currentTimeMillis();
+
+        // Grace period after join, teleport, respawn, or world change to prevent stale-position desync false positives
+        if (now - lastTeleportOrJoinTime.getOrDefault(uid, 0L) < TELEPORT_GRACE_MS) {
+            airTicks.put(uid, 0);
+            return;
+        }
 
         // Bedrock Edition players use touch controls, client-side predictive physics and scaffolding packets
         boolean isBedrock = (plugin.getBedrockManager() != null && plugin.getBedrockManager().isBedrock(player))
                 || player.getName().startsWith(".");
         if (isBedrock) {
-            airTicks.put(player.getUniqueId(), 0);
+            airTicks.put(uid, 0);
             return;
         }
 
@@ -128,27 +188,33 @@ public class WatchdogListener implements Listener {
         double dz = to.getZ() - from.getZ();
         double horizontalDist = Math.sqrt(dx * dx + dz * dz);
 
+        // Ignore teleport-scale position deltas (e.g. client/server desync on join or chunk load)
+        if (horizontalDist > MAX_VALID_MOVE_DELTA) {
+            airTicks.put(uid, 0);
+            return;
+        }
+
         // Maximum normal horizontal speed on ground is ~0.65 (sprinting) or ~0.9 with Speed II
         double maxAllowedSpeed = 1.20;
-        if (player.hasPotionEffect(PotionEffectType.SPEED)) {
+        if (hasPotionEffectName(player, "speed")) {
             maxAllowedSpeed += 0.40;
         }
 
-        if (horizontalDist > maxAllowedSpeed && from.getY() <= to.getY()) {
+        boolean inVelocityGrace = now - lastVelocityTime.getOrDefault(uid, 0L) < VELOCITY_GRACE_MS;
+        if (!inVelocityGrace && horizontalDist > maxAllowedSpeed && from.getY() <= to.getY()) {
             if (plugin.getScuffedModeManager() != null && plugin.getScuffedModeManager().isEnabled()
-                    && plugin.getGameManager().getPlayerArena(player) != null) {
+                    && plugin.getGameManager() != null && plugin.getGameManager().getPlayerArena(player) != null) {
                 return;
             }
-            watchdog.penalize(player, 15, "Abnormale snelheid / Speed Hack (" + String.format("%.2f", horizontalDist) + " b/t)");
+            watchdog.penalize(player, 5, "Abnormale snelheid / Speed Hack (" + String.format("%.2f", horizontalDist) + " b/t)");
             return;
         }
 
         // 2. Fly & Mid-Air Hover Check
-        UUID uid = player.getUniqueId();
 
         // Minigames (SkyWars, BedWars, The Bridge, Parkour) feature bridging, clutching, and knockback:
         // do not run mid-air hover penalties during active minigames
-        if (plugin.getGameManager().getPlayerArena(player) != null) {
+        if (plugin.getGameManager() != null && plugin.getGameManager().getPlayerArena(player) != null) {
             airTicks.put(uid, 0);
             return;
         }
@@ -168,7 +234,7 @@ public class WatchdogListener implements Listener {
 
         double dy = to.getY() - from.getY();
         boolean inLiquidOrClimbing = player.isInWater() || player.isInLava() || player.isClimbing();
-        boolean hasJumpBoost = player.hasPotionEffect(PotionEffectType.JUMP_BOOST) || player.hasPotionEffect(PotionEffectType.LEVITATION);
+        boolean hasJumpBoost = hasPotionEffectName(player, "jump_boost", "levitation");
 
         if (!inLiquidOrClimbing && !hasJumpBoost) {
             // Check surrounding blocks around player footprint and below (detects slabs, stairs, fences, walls, chests, etc.)
@@ -272,5 +338,17 @@ public class WatchdogListener implements Listener {
         } else {
             breakCount.put(uid, 0);
         }
+    }
+
+    private boolean hasPotionEffectName(Player player, String... names) {
+        for (org.bukkit.potion.PotionEffect effect : player.getActivePotionEffects()) {
+            String key = effect.getType().getKey().getKey().toLowerCase();
+            for (String name : names) {
+                if (key.equals(name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
