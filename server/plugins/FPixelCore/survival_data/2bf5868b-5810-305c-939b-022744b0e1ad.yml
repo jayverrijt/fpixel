@@ -1,10 +1,10 @@
 location:
   world: survival
-  x: -1551.732111054581
-  y: 68.0
-  z: 332.58728806236326
-  yaw: -168.1463
-  pitch: 35.85012
+  x: -1630.959447894722
+  y: 82.0
+  z: 234.30000001192093
+  yaw: 162.00401
+  pitch: 7.050076
 level: 40
 exp: 0.6652765
 health: 20.0
@@ -26,7 +26,7 @@ inventory:
   components:
     minecraft:repair_cost: '3'
     minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:unbreaking":3}'
-    minecraft:damage: '415'
+    minecraft:damage: '417'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -48,13 +48,9 @@ inventory:
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:cobblestone
-  count: 32
+  count: 43
   schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:wheat
-  count: 2
-  schema_version: 1
+- null
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:water_bucket
@@ -247,7 +243,7 @@ inventory:
   components:
     minecraft:repair_cost: '1'
     minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":3,"minecraft:thorns":1,"minecraft:unbreaking":3}'
-    minecraft:damage: '48'
+    minecraft:damage: '34'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -256,7 +252,7 @@ inventory:
   components:
     minecraft:repair_cost: '1'
     minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":4,"minecraft:respiration":3}'
-    minecraft:damage: '80'
+    minecraft:damage: '74'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -295,7 +291,7 @@ armor:
   components:
     minecraft:repair_cost: '1'
     minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":3,"minecraft:thorns":1,"minecraft:unbreaking":3}'
-    minecraft:damage: '48'
+    minecraft:damage: '34'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -304,7 +300,7 @@ armor:
   components:
     minecraft:repair_cost: '1'
     minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":4,"minecraft:respiration":3}'
-    minecraft:damage: '80'
+    minecraft:damage: '74'
   schema_version: 1
 offhand:
   ==: org.bukkit.inventory.ItemStack

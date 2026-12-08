@@ -1,10 +1,10 @@
 location:
   world: survival
-  x: -1551.732111054581
-  y: 68.0
-  z: 332.58728806236326
-  yaw: 175.20369
-  pitch: 24.900116
+  x: -1683.4262350925085
+  y: 85.0
+  z: 244.3391815039459
+  yaw: 91.20451
+  pitch: 27.899916
 level: 40
 exp: 0.6652765
 health: 20.0
@@ -26,7 +26,7 @@ inventory:
   components:
     minecraft:repair_cost: '3'
     minecraft:enchantments: '{"minecraft:efficiency":5,"minecraft:fortune":3,"minecraft:mending":1,"minecraft:unbreaking":3}'
-    minecraft:damage: '415'
+    minecraft:damage: '417'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -48,7 +48,7 @@ inventory:
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:cobblestone
-  count: 32
+  count: 43
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -256,7 +256,7 @@ inventory:
   components:
     minecraft:repair_cost: '1'
     minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":4,"minecraft:respiration":3}'
-    minecraft:damage: '80'
+    minecraft:damage: '74'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -304,7 +304,7 @@ armor:
   components:
     minecraft:repair_cost: '1'
     minecraft:enchantments: '{"minecraft:mending":1,"minecraft:protection":4,"minecraft:respiration":3}'
-    minecraft:damage: '80'
+    minecraft:damage: '74'
   schema_version: 1
 offhand:
   ==: org.bukkit.inventory.ItemStack

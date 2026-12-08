@@ -1,5 +1,5 @@
 name: Amigapower2018
-coins: 569
+coins: 619
 level: 1
 experience: 0
 visibility: ALL
@@ -11,7 +11,7 @@ stats:
     finalKills: 1
     bedsBroken: 1
   tntrun:
-    wins: 4
+    wins: 5
     losses: 0
   sumo:
     wins: 1
