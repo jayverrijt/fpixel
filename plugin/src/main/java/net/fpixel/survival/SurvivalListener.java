@@ -163,7 +163,8 @@ public class SurvivalListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        if (plugin.getSurvivalManager().isPlayerInSurvival(player)) {
+        if (plugin.getSurvivalManager().isSurvivalWorld(player.getLocation().getWorld())
+                && plugin.getSurvivalManager().isPlayerInSurvival(player)) {
             World respawnWorld = event.getRespawnLocation().getWorld();
             if (respawnWorld == null || !plugin.getSurvivalManager().isSurvivalWorld(respawnWorld)) {
                 // If respawn is in Hub world, redirect to bed in survival or survival world spawn

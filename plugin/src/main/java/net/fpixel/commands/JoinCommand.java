@@ -27,7 +27,7 @@ public class JoinCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length < 1) {
-            ChatUtil.sendMessage(player, "§cUsage: /join <bedwars|skywars|tntrun|bridge|sumo|parkour|murdermystery|prophunt>");
+            ChatUtil.sendMessage(player, "§cUsage: /join <skywars|tntrun|bridge|sumo|parkour|murdermystery|prophunt>");
             return true;
         }
 
@@ -47,7 +47,7 @@ public class JoinCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            List<String> list = Arrays.asList("bedwars", "skywars", "tntrun", "bridge", "sumo", "parkour", "murdermystery", "prophunt");
+            List<String> list = Arrays.asList("skywars", "tntrun", "bridge", "sumo", "parkour", "murdermystery", "prophunt");
             List<String> filtered = new ArrayList<>();
             for (String s : list) {
                 if (s.toLowerCase().startsWith(args[0].toLowerCase())) {

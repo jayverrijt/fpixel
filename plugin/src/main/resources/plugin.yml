@@ -56,8 +56,6 @@ commands:
     description: Toggle testing mode and manage simulated players for game testing
     permission: fpixel.owner
     aliases: [test]
-  shop:
-    description: Open the BedWars item shop
   webpass:
     description: Stel je wachtwoord in voor het FPixel webportaal
     aliases: [setwebpass, webpassword]

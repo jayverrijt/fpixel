@@ -864,7 +864,7 @@ function createMapCard(m) {
 
 function openCreateMapModal() {
   document.getElementById('create-map-name').value = '';
-  document.getElementById('create-map-type').value = 'BEDWARS';
+  document.getElementById('create-map-type').value = 'SKYWARS';
   document.getElementById('create-map-teams').value = '4';
   openModal('modal-create-map');
 }

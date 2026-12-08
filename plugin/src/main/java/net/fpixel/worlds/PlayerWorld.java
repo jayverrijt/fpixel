@@ -54,7 +54,7 @@ public class PlayerWorld {
     }
 
     public boolean canAccess(Player player) {
-        if (isPrimarySmp || publicWorld) return true;
+        if (publicWorld) return true;
         if (creatorUuid != null && creatorUuid.equals(player.getUniqueId())) return true;
         String pName = player.getName().toLowerCase();
         String pNameClean = pName.startsWith(".") ? pName.substring(1) : pName;

@@ -33,21 +33,6 @@ public class GameSelectorMenu {
             inv.setItem(i, filler);
         }
 
-        // 1. BedWars (Slot 11)
-        ItemStack bedwars = new ItemBuilder(Material.RED_BED)
-                .name("§c§lBedWars")
-                .lore(
-                        "§7Defend your bed and destroy enemy beds!",
-                        "§7Upgrade equipment with iron, gold & emeralds.",
-                        "",
-                        "§fMaps: §a10 Unique Fortified Arenas",
-                        "",
-                        "§e▶ Click to browse & choose a map!",
-                        "§7(Includes Quick Join option)"
-                )
-                .build();
-        inv.setItem(11, bedwars);
-
         // 2. SkyWars (Slot 13)
         ItemStack skywars = new ItemBuilder(Material.ENDER_EYE)
                 .name("§b§lSkyWars")
@@ -185,8 +170,6 @@ public class GameSelectorMenu {
                     .title("§6§lFPixel Minigames")
                     .content("Select a minigame or world to play:")
                     .button("§a§lPlayer Worlds & Survival\n§7Kies of open jouw werelden", FormImage.Type.PATH, "textures/blocks/grass_carried")
-                    .button("§c§lBedWars (Quick Join)\n§7Join open match", FormImage.Type.PATH, "textures/items/bed_red")
-                    .button("§c§lBedWars (Pick Map)\n§7Choose from 10 maps", FormImage.Type.PATH, "textures/items/bed_red")
                     .button("§b§lSkyWars (Quick Join)\n§7Join open match", FormImage.Type.PATH, "textures/items/ender_eye")
                     .button("§b§lSkyWars (Pick Map)\n§7Choose from 10 maps", FormImage.Type.PATH, "textures/items/ender_eye")
                     .button("§c§lTNT Run (Quick Join)\n§7Join open match", FormImage.Type.PATH, "textures/blocks/tnt_side")
@@ -212,22 +195,20 @@ public class GameSelectorMenu {
                                         plugin.getSurvivalManager().sendToSurvival(player);
                                     }
                                 }
-                                case 1 -> plugin.getGameManager().joinQueue(player, "BEDWARS");
-                                case 2 -> MapSelectMenu.open(plugin, player, "BEDWARS");
-                                case 3 -> plugin.getGameManager().joinQueue(player, "SKYWARS");
-                                case 4 -> MapSelectMenu.open(plugin, player, "SKYWARS");
-                                case 5 -> plugin.getGameManager().joinQueue(player, "TNTRUN");
-                                case 6 -> MapSelectMenu.open(plugin, player, "TNTRUN");
-                                case 7 -> plugin.getGameManager().joinQueue(player, "MURDER_MYSTERY");
-                                case 8 -> MapSelectMenu.open(plugin, player, "MURDER_MYSTERY");
-                                case 9 -> plugin.getGameManager().joinQueue(player, "PROP_HUNT");
-                                case 10 -> MapSelectMenu.open(plugin, player, "PROP_HUNT");
-                                case 11 -> plugin.getGameManager().joinQueue(player, "BRIDGE");
-                                case 12 -> MapSelectMenu.open(plugin, player, "BRIDGE");
-                                case 13 -> plugin.getGameManager().joinQueue(player, "SUMO");
-                                case 14 -> MapSelectMenu.open(plugin, player, "SUMO");
-                                case 15 -> plugin.getGameManager().joinQueue(player, "PARKOUR");
-                                case 16 -> MapSelectMenu.open(plugin, player, "PARKOUR");
+                                case 1 -> plugin.getGameManager().joinQueue(player, "SKYWARS");
+                                case 2 -> MapSelectMenu.open(plugin, player, "SKYWARS");
+                                case 3 -> plugin.getGameManager().joinQueue(player, "TNTRUN");
+                                case 4 -> MapSelectMenu.open(plugin, player, "TNTRUN");
+                                case 5 -> plugin.getGameManager().joinQueue(player, "MURDER_MYSTERY");
+                                case 6 -> MapSelectMenu.open(plugin, player, "MURDER_MYSTERY");
+                                case 7 -> plugin.getGameManager().joinQueue(player, "PROP_HUNT");
+                                case 8 -> MapSelectMenu.open(plugin, player, "PROP_HUNT");
+                                case 9 -> plugin.getGameManager().joinQueue(player, "BRIDGE");
+                                case 10 -> MapSelectMenu.open(plugin, player, "BRIDGE");
+                                case 11 -> plugin.getGameManager().joinQueue(player, "SUMO");
+                                case 12 -> MapSelectMenu.open(plugin, player, "SUMO");
+                                case 13 -> plugin.getGameManager().joinQueue(player, "PARKOUR");
+                                case 14 -> MapSelectMenu.open(plugin, player, "PARKOUR");
                             }
                         });
                     })
@@ -247,8 +228,6 @@ public class GameSelectorMenu {
             } else {
                 plugin.getSurvivalManager().sendToSurvival(player);
             }
-        } else if (slot == 11) {
-            handleOption(plugin, player, "BEDWARS", clickType);
         } else if (slot == 13) {
             handleOption(plugin, player, "SKYWARS", clickType);
         } else if (slot == 15) {

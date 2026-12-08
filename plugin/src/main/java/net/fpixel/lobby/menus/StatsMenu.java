@@ -39,19 +39,6 @@ public class StatsMenu {
                 .build();
         inv.setItem(13, head);
 
-        // BedWars Stats
-        ItemStack bedwarsStats = new ItemBuilder(Material.RED_BED)
-                .name("§c§lBedWars Stats")
-                .lore(
-                        "§7Wins: §a" + user.getBedwarsWins(),
-                        "§7Losses: §c" + user.getBedwarsLosses(),
-                        "§7Kills: §e" + user.getBedwarsKills(),
-                        "§7Final Kills: §6" + user.getBedwarsFinalKills(),
-                        "§7Beds Broken: §b" + user.getBedwarsBedsBroken()
-                )
-                .build();
-        inv.setItem(20, bedwarsStats);
-
         // TNT Run Stats
         ItemStack tntStats = new ItemBuilder(Material.TNT)
                 .name("§c§lTNT Run Stats")

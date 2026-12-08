@@ -68,7 +68,6 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
         if (raw == null) return null;
         return switch (raw.toLowerCase()) {
             case "skywars", "sw" -> "SKYWARS";
-            case "bedwars", "bw" -> "BEDWARS";
             case "murdermystery", "murder_mystery", "murder", "mm" -> "MURDER_MYSTERY";
             case "prophunt", "prop_hunt", "prop", "ph" -> "PROP_HUNT";
             case "sumo" -> "SUMO";
@@ -152,7 +151,7 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
             }
             if (args.length < 2) {
                 ChatUtil.sendMessage(player, "§cGebruik: §e/fpixel " + sub + " <gamemode|parkour-map-id>");
-                ChatUtil.sendMessage(player, "§7Gamemodes: §fskywars, bedwars, murdermystery, prophunt, sumo, bridge, pvp, tntrun, parkour");
+                ChatUtil.sendMessage(player, "§7Gamemodes: §fskywars, murdermystery, prophunt, sumo, bridge, pvp, tntrun, parkour");
                 return true;
             }
             String target = args[1];
@@ -166,7 +165,7 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             ChatUtil.sendMessage(player, "§cOnbekende gamemode of parkour map: §f" + target);
-            ChatUtil.sendMessage(player, "§7Gamemodes: §fskywars, bedwars, murdermystery, prophunt, sumo, bridge, pvp, tntrun, parkour");
+            ChatUtil.sendMessage(player, "§7Gamemodes: §fskywars, murdermystery, prophunt, sumo, bridge, pvp, tntrun, parkour");
             return true;
         }
 
@@ -327,7 +326,7 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
                 }
             } else if (action.equals("map")) {
                 if (args.length < 5) {
-                    ChatUtil.sendMessage(sender, "§cGebruik: §e/fpixel import map <BEDWARS|SKYWARS|BRIDGE|SUMO|TNTRUN|PARKOUR|MM|PH> <MapNaam> <bestand.zip>");
+                    ChatUtil.sendMessage(sender, "§cGebruik: §e/fpixel import map <SKYWARS|BRIDGE|SUMO|TNTRUN|PARKOUR|MM|PH> <MapNaam> <bestand.zip>");
                     return true;
                 }
                 String gameType = args[2];
@@ -753,7 +752,7 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
 
             if (sender instanceof Player player) {
                 if (args.length < 4) {
-                    ChatUtil.sendMessage(player, "§cGebruik: /fpixel map create <naam> <BEDWARS|SKYWARS|PARKOUR|...> [teams]");
+                    ChatUtil.sendMessage(player, "§cGebruik: /fpixel map create <naam> <SKYWARS|PARKOUR|...> [teams]");
                     return true;
                 }
                 name = args[2];
@@ -766,7 +765,7 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
             } else {
                 // Console / RCON
                 if (args.length < 4) {
-                    sender.sendMessage("Gebruik: /fpixel map create <naam> <BEDWARS|SKYWARS|PARKOUR|...> [teams] [creator]");
+                    sender.sendMessage("Gebruik: /fpixel map create <naam> <SKYWARS|PARKOUR|...> [teams] [creator]");
                     return true;
                 }
                 name = args[2];
@@ -1200,7 +1199,7 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
             }
         } else if (args[0].equalsIgnoreCase("test") || args[0].equalsIgnoreCase("play")) {
             if (args.length == 2) {
-                list.addAll(Arrays.asList("skywars", "bedwars", "murdermystery", "prophunt", "sumo", "bridge", "pvp", "tntrun", "parkour"));
+                list.addAll(Arrays.asList("skywars", "murdermystery", "prophunt", "sumo", "bridge", "pvp", "tntrun", "parkour"));
                 if (args[0].equalsIgnoreCase("test")) {
                     for (net.fpixel.games.parkour.CustomParkourMap m : plugin.getParkourManager().getAllMaps()) {
                         list.add(m.getId());
@@ -1212,7 +1211,7 @@ public class FPixelCommand implements CommandExecutor, TabCompleter {
             if (args.length == 2) {
                 list.addAll(Arrays.asList("list", "hub", "map", "scan"));
             } else if (args.length == 3 && args[1].equalsIgnoreCase("map")) {
-                list.addAll(Arrays.asList("BEDWARS", "SKYWARS", "BRIDGE", "SUMO", "TNTRUN", "PARKOUR", "MURDER_MYSTERY", "PROP_HUNT"));
+                list.addAll(Arrays.asList("SKYWARS", "BRIDGE", "SUMO", "TNTRUN", "PARKOUR", "MURDER_MYSTERY", "PROP_HUNT"));
             } else if (args.length == 3 && args[1].equalsIgnoreCase("hub")) {
                 if (plugin.getMapImporter() != null) {
                     for (java.io.File f : plugin.getMapImporter().getAvailableZipFiles()) {

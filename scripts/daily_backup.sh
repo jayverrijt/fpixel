@@ -99,6 +99,12 @@ mkdir -p "${WORKTREE_DIR}/server"
 if [ -d "${SERVER_DIR}/world" ]; then
     cp -r "${SERVER_DIR}/world" "${WORKTREE_DIR}/server/" || true
 fi
+if [ -d "${SERVER_DIR}/player_worlds" ]; then
+    cp -r "${SERVER_DIR}/player_worlds" "${WORKTREE_DIR}/server/" || true
+fi
+if [ -d "${SERVER_DIR}/survival" ]; then
+    cp -r "${SERVER_DIR}/survival" "${WORKTREE_DIR}/server/" || true
+fi
 if [ -d "${SERVER_DIR}/config" ]; then
     cp -r "${SERVER_DIR}/config" "${WORKTREE_DIR}/server/" || true
 fi
@@ -119,6 +125,7 @@ done
 
 # Exclude unnecessary big logs and cache from server
 rm -rf "${WORKTREE_DIR}/server/world/session.lock" "${WORKTREE_DIR}/server/plugins/FPixelCore/userdata/cache" 2>/dev/null || true
+find "${WORKTREE_DIR}/server" -name "session.lock" -delete 2>/dev/null || true
 
 # 5. Write metadata file
 TIMESTAMP="$(date +'%Y-%m-%d %H:%M:%S %Z')"
@@ -130,7 +137,7 @@ cat <<EOF > "${WORKTREE_DIR}/BACKUP_INFO.md"
 - **Source Host:** $(hostname -f 2>/dev/null || hostname 2>/dev/null || echo "fpixel.nl")
 - **Contents:**
   - Full codebase (\`plugin/\`, \`web/\`, \`docker/\`, \`scripts/\`)
-  - All world dimensions & player data (\`server/world/\`)
+  - All world dimensions & player data (\`server/world/\`, \`server/player_worlds/\`)
   - Plugin data & storage (\`server/plugins/FPixelCore/\`)
   - Server configurations (\`server.properties\`, \`bukkit.yml\`, \`spigot.yml\`, \`ops.json\`)
 EOF

@@ -113,6 +113,9 @@ public class LobbyManager {
                 plugin.getSurvivalManager().removeSurvivalPlayer(player);
             }
         }
+        if (plugin.getPlayerWorldManager() != null) {
+            plugin.getPlayerWorldManager().clearSession(player);
+        }
 
         player.teleport(getSpawnLocation());
         player.setGameMode(GameMode.ADVENTURE);

@@ -20,6 +20,14 @@ public class SurvivalCommand implements CommandExecutor {
             return true;
         }
 
+        if (plugin.getPlayerWorldManager() != null) {
+            if (plugin.getPlayerWorldManager().getWorld(net.fpixel.worlds.PlayerWorldManager.MIGRATED_SMP_UID) != null) {
+                plugin.getPlayerWorldManager().teleportPlayerToWorld(player, net.fpixel.worlds.PlayerWorldManager.MIGRATED_SMP_UID);
+            } else {
+                plugin.getPlayerWorldManager().openPlayerWorldsMenu(player);
+            }
+            return true;
+        }
         plugin.getSurvivalManager().sendToSurvival(player);
         return true;
     }

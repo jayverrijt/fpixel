@@ -13,7 +13,6 @@ public class CustomMinigameMap {
 
     public enum GameType {
         PARKOUR("Parkour Studio"),
-        BEDWARS("BedWars"),
         SKYWARS("SkyWars"),
         TNTRUN("TNT Run"),
         MURDER_MYSTERY("Murder Mystery"),
@@ -32,7 +31,6 @@ public class CustomMinigameMap {
                 if (gt.name().equalsIgnoreCase(clean)) return gt;
             }
             if (clean.contains("PARKOUR")) return PARKOUR;
-            if (clean.contains("BED")) return BEDWARS;
             if (clean.contains("SKY")) return SKYWARS;
             if (clean.contains("TNT")) return TNTRUN;
             if (clean.contains("MURDER")) return MURDER_MYSTERY;

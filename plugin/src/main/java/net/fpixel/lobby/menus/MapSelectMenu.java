@@ -72,7 +72,6 @@ public class MapSelectMenu {
         inv.setItem(4, quickJoin);
 
         Material icon = switch (cleanType) {
-            case "BEDWARS" -> Material.RED_BED;
             case "SKYWARS" -> Material.ENDER_EYE;
             case "TNTRUN" -> Material.TNT;
             case "BRIDGE" -> Material.RED_TERRACOTTA;

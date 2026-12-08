@@ -110,7 +110,7 @@ public class GameManager implements Listener {
             // If party has more than 2 players, cannot fit in 2-player duel maps
             if (partySize > 2 && arena.getMaxPlayers() <= 2) continue;
             // Only route solo global queue to large lobbies (maxPlayers > 2) for global games
-            if (partySize == 1 && arena.getMaxPlayers() <= 2 && (gameType.equalsIgnoreCase("SKYWARS") || gameType.equalsIgnoreCase("BEDWARS") || gameType.equalsIgnoreCase("PARKOUR") || gameType.equalsIgnoreCase("TNTRUN") || gameType.equalsIgnoreCase("TNT"))) continue;
+            if (partySize == 1 && arena.getMaxPlayers() <= 2 && (gameType.equalsIgnoreCase("SKYWARS") || gameType.equalsIgnoreCase("PARKOUR") || gameType.equalsIgnoreCase("TNTRUN") || gameType.equalsIgnoreCase("TNT"))) continue;
             if (arena.getState() != GameState.WAITING && arena.getState() != GameState.STARTING) continue;
             if (arena.getMaxPlayers() - arena.getPlayerCount() < partySize) continue;
 
@@ -287,13 +287,6 @@ public class GameManager implements Listener {
                     event.setCancelled(true);
                     return;
                 }
-                // BedWars: Void damage triggers at Y <= 50.0 (promptly upon falling off islands)
-                if (arena.getGameType().equalsIgnoreCase("BEDWARS") && event.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.VOID) {
-                    if (player.getLocation().getY() > 50.0) {
-                        event.setCancelled(true);
-                        return;
-                    }
-                }
             }
         }
     }
@@ -302,8 +295,8 @@ public class GameManager implements Listener {
     public void onRegainHealth(org.bukkit.event.entity.EntityRegainHealthEvent event) {
         if (event.getEntity() instanceof Player player) {
             Arena arena = getPlayerArena(player);
-            // BedWars & PropHunt: Disable instant/satiated health regeneration
-            if (arena != null && (arena.getGameType().equalsIgnoreCase("BEDWARS") || arena.getGameType().equalsIgnoreCase("PROP_HUNT"))) {
+            // PropHunt: Disable instant/satiated health regeneration
+            if (arena != null && arena.getGameType().equalsIgnoreCase("PROP_HUNT")) {
                 if (event.getRegainReason() == org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason.SATIATED) {
                     event.setCancelled(true);
                 }

@@ -17,7 +17,6 @@ public class HubPortalManager {
     public enum GamePortalType {
         PLAYER_WORLDS("§a§l🌍 PLAYER WORLDS", "§7Survival & SMP", "player_worlds"),
         PARKOUR("§6§l🏃 PARKOUR STUDIO", "§7Obstakels & Duels", "parkour"),
-        BEDWARS("§c§l🛏️ BEDWARS", "§7Team Gevechten", "bedwars"),
         SKYWARS("§b§l👁️ SKYWARS", "§7Zwevende Eilanden", "skywars"),
         TNTRUN("§e§l🧨 TNT RUN", "§7Instortende Vloeren", "tntrun"),
         MURDER_MYSTERY("§d§l🗡️ MURDER MYSTERY", "§7Zoek de Moordenaar", "murdermystery"),
@@ -81,7 +80,6 @@ public class HubPortalManager {
         // 8 Portals matching HubGenerator offsets
         addPortal(world, GamePortalType.PLAYER_WORLDS, 0, cy, -26, 2, 0);
         addPortal(world, GamePortalType.PARKOUR, 18, cy, -18, 2, 2);
-        addPortal(world, GamePortalType.BEDWARS, 26, cy, 0, 0, 2);
         addPortal(world, GamePortalType.SKYWARS, 18, cy, 18, 2, 2);
         addPortal(world, GamePortalType.TNTRUN, 0, cy, 26, 2, 0);
         addPortal(world, GamePortalType.MURDER_MYSTERY, -18, cy, 18, 2, 2);
@@ -159,9 +157,6 @@ public class HubPortalManager {
                 case PARKOUR:
                     if (wName.contains("parkour")) count++;
                     break;
-                case BEDWARS:
-                    if (wName.contains("bedwars")) count++;
-                    break;
                 case SKYWARS:
                     if (wName.contains("skywars")) count++;
                     break;
@@ -236,11 +231,6 @@ public class HubPortalManager {
             case PARKOUR:
                 ChatUtil.sendMessage(player, "§6[Portaal] §eJe betreedt Parkour Studio & Duels!");
                 player.performCommand("fpixel parkour");
-                break;
-
-            case BEDWARS:
-                ChatUtil.sendMessage(player, "§c[Portaal] §eJe betreedt BedWars!");
-                player.performCommand("join bedwars");
                 break;
 
             case SKYWARS:

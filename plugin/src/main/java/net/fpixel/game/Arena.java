@@ -265,6 +265,9 @@ public abstract class Arena {
                 resetArena();
             } else {
                 // Join as spectator
+                if (plugin.getPlayerWorldManager() != null) {
+                    plugin.getPlayerWorldManager().clearSession(player);
+                }
                 if (plugin.getSurvivalManager() != null) {
                     if (plugin.getSurvivalManager().isSurvivalWorld(player.getWorld())) {
                         plugin.getSurvivalManager().getProfileManager().saveProfile(player);
@@ -282,6 +285,9 @@ public abstract class Arena {
 
         if (getPlayerCount() >= maxPlayers) {
             // Arena is full of players -> allow spectating rather than blocking
+            if (plugin.getPlayerWorldManager() != null) {
+                plugin.getPlayerWorldManager().clearSession(player);
+            }
             if (plugin.getSurvivalManager() != null) {
                 if (plugin.getSurvivalManager().isSurvivalWorld(player.getWorld())) {
                     plugin.getSurvivalManager().getProfileManager().saveProfile(player);
@@ -299,6 +305,9 @@ public abstract class Arena {
             return true;
         }
 
+        if (plugin.getPlayerWorldManager() != null) {
+            plugin.getPlayerWorldManager().clearSession(player);
+        }
         if (plugin.getSurvivalManager() != null) {
             if (plugin.getSurvivalManager().isSurvivalWorld(player.getWorld())) {
                 plugin.getSurvivalManager().getProfileManager().saveProfile(player);
