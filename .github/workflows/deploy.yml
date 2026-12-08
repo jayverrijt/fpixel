@@ -99,6 +99,17 @@ jobs:
             exit 1
           fi
 
+      - name: Upload Plugin JAR to Server via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST || 'fpixel.nl' }}
+          username: ${{ secrets.SSH_USER || 'jayv' }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: "artifacts/FPixelCore.jar"
+          target: "/tmp"
+          strip_components: 1
+
       - name: Deploy to fpixel.nl via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -150,6 +161,12 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             git clean -fd || true
+
+            if [ -f /tmp/FPixelCore.jar ]; then
+              mkdir -p "${BASE_DIR}/server/plugins"
+              mv -f /tmp/FPixelCore.jar "${BASE_DIR}/server/plugins/FPixelCore.jar"
+              echo ">>> Installed freshly built FPixelCore.jar into ${BASE_DIR}/server/plugins/"
+            fi
 
             mkdir -p "${BASE_DIR}/server/plugins/FPixelCore"
             if [ -f /tmp/player_worlds.json.bak ]; then
