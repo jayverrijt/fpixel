@@ -7,7 +7,6 @@ import net.fpixel.FPixelPlugin;
 import net.fpixel.core.map.VoidChunkGenerator;
 import net.fpixel.core.util.ChatUtil;
 import net.fpixel.core.util.ItemBuilder;
-import net.fpixel.games.bedwars.BedWarsGame;
 import net.fpixel.games.bridge.BridgeGame;
 import net.fpixel.games.murdermystery.MurderMysteryGame;
 import net.fpixel.games.parkour.ParkourGame;
@@ -141,8 +140,8 @@ public class MapMakerManager implements Listener {
         // Create or get void world
         World world = getOrCreateBuildWorld(map);
 
-        // Generate base layout for BedWars / SkyWars
-        if (gameType == CustomMinigameMap.GameType.BEDWARS || gameType == CustomMinigameMap.GameType.SKYWARS) {
+        // Generate base layout for SkyWars
+        if (gameType == CustomMinigameMap.GameType.SKYWARS) {
             generateIslands(world, map);
         } else if (gameType == CustomMinigameMap.GameType.PARKOUR) {
             generateParkourPlatform(world, map);
@@ -168,7 +167,6 @@ public class MapMakerManager implements Listener {
 
     private String generateMapId(CustomMinigameMap.GameType type) {
         String prefix = switch (type) {
-            case BEDWARS -> "BW";
             case SKYWARS -> "SW";
             case PARKOUR -> "PK";
             case TNTRUN -> "TR";
@@ -357,32 +355,21 @@ public class MapMakerManager implements Listener {
             }
         }
 
-        // Mid generators or chests
+        // Mid chests
         map.getMidChests().clear();
         map.getMidGenerators().clear();
-        if (map.getGameType() == CustomMinigameMap.GameType.BEDWARS) {
-            world.getBlockAt(2, cy, 2).setType(Material.EMERALD_BLOCK, false);
-            world.getBlockAt(-2, cy, -2).setType(Material.EMERALD_BLOCK, false);
-            world.getBlockAt(-2, cy, 2).setType(Material.DIAMOND_BLOCK, false);
-            world.getBlockAt(2, cy, -2).setType(Material.DIAMOND_BLOCK, false);
-            map.getMidGenerators().add(formatLoc(new Location(world, 2.5, cy + 1, 2.5)));
-            map.getMidGenerators().add(formatLoc(new Location(world, -2.5, cy + 1, -2.5)));
-            map.getMidGenerators().add(formatLoc(new Location(world, -2.5, cy + 1, 2.5)));
-            map.getMidGenerators().add(formatLoc(new Location(world, 2.5, cy + 1, -2.5)));
-        } else {
-            world.getBlockAt(2, cy + 1, 2).setType(Material.CHEST, false);
-            world.getBlockAt(-2, cy + 1, -2).setType(Material.CHEST, false);
-            world.getBlockAt(-2, cy + 1, 2).setType(Material.CHEST, false);
-            world.getBlockAt(2, cy + 1, -2).setType(Material.CHEST, false);
-            map.getMidChests().add(formatLoc(new Location(world, 2, cy + 1, 2)));
-            map.getMidChests().add(formatLoc(new Location(world, -2, cy + 1, -2)));
-            map.getMidChests().add(formatLoc(new Location(world, -2, cy + 1, 2)));
-            map.getMidChests().add(formatLoc(new Location(world, 2, cy + 1, -2)));
-            for (String mcLocStr : map.getMidChests()) {
-                Location mc = parseLoc(mcLocStr);
-                if (mc != null && mc.getBlock().getState() instanceof Chest chest) {
-                    net.fpixel.games.skywars.SkyWarsGame.fillStaticMidChest(chest.getBlockInventory());
-                }
+        world.getBlockAt(2, cy + 1, 2).setType(Material.CHEST, false);
+        world.getBlockAt(-2, cy + 1, -2).setType(Material.CHEST, false);
+        world.getBlockAt(-2, cy + 1, 2).setType(Material.CHEST, false);
+        world.getBlockAt(2, cy + 1, -2).setType(Material.CHEST, false);
+        map.getMidChests().add(formatLoc(new Location(world, 2, cy + 1, 2)));
+        map.getMidChests().add(formatLoc(new Location(world, -2, cy + 1, -2)));
+        map.getMidChests().add(formatLoc(new Location(world, -2, cy + 1, 2)));
+        map.getMidChests().add(formatLoc(new Location(world, 2, cy + 1, -2)));
+        for (String mcLocStr : map.getMidChests()) {
+            Location mc = parseLoc(mcLocStr);
+            if (mc != null && mc.getBlock().getState() instanceof Chest chest) {
+                net.fpixel.games.skywars.SkyWarsGame.fillStaticMidChest(chest.getBlockInventory());
             }
         }
 
@@ -420,16 +407,11 @@ public class MapMakerManager implements Listener {
             world.getBlockAt(bx - 1, cy, bz).setType(Material.IRON_BLOCK, false);
             map.getTeamGenerators().add(formatLoc(new Location(world, bx - 0.5, cy + 1, bz + 0.5)));
 
-            // Bed or Chest
-            if (map.getGameType() == CustomMinigameMap.GameType.BEDWARS) {
-                world.getBlockAt(bx + 1, cy + 1, bz).setType(Material.RED_BED, false);
-                map.getTeamBeds().add(formatLoc(new Location(world, bx + 1, cy + 1, bz)));
-            } else {
-                world.getBlockAt(bx + 1, cy + 1, bz).setType(Material.CHEST, false);
-                map.getIslandChests().add(formatLoc(new Location(world, bx + 1, cy + 1, bz)));
-                if (world.getBlockAt(bx + 1, cy + 1, bz).getState() instanceof Chest chest) {
-                    net.fpixel.games.skywars.SkyWarsGame.fillStaticIslandChest(chest.getBlockInventory());
-                }
+            // Chest
+            world.getBlockAt(bx + 1, cy + 1, bz).setType(Material.CHEST, false);
+            map.getIslandChests().add(formatLoc(new Location(world, bx + 1, cy + 1, bz)));
+            if (world.getBlockAt(bx + 1, cy + 1, bz).getState() instanceof Chest chest) {
+                net.fpixel.games.skywars.SkyWarsGame.fillStaticIslandChest(chest.getBlockInventory());
             }
 
             // Spawn Location
@@ -666,28 +648,6 @@ public class MapMakerManager implements Listener {
         }
 
         switch (map.getGameType()) {
-            case BEDWARS -> {
-                BedWarsGame bw = new BedWarsGame(plugin, arenaId, displayName, 2, Math.max(2, map.getTeamCount()) * 4);
-                bw.setLobbySpawn(waitingLobby);
-                bw.setSpectatorSpawn(spectatorSpawn);
-                List<String> spawns = map.getTeamSpawns();
-                List<String> beds = map.getTeamBeds();
-                String[] teamKeys = {"RED", "BLUE", "GREEN", "YELLOW", "CYAN", "WHITE", "PINK", "GRAY"};
-                for (int i = 0; i < Math.min(map.getTeamCount(), teamKeys.length); i++) {
-                    var t = bw.getTeam(teamKeys[i]);
-                    if (t != null) {
-                        if (i < spawns.size()) {
-                            Location sp = parseLoc(spawns.get(i));
-                            if (sp != null) t.setSpawnLocation(sp);
-                        }
-                        if (i < beds.size()) {
-                            Location bp = parseLoc(beds.get(i));
-                            if (bp != null) t.setBedLocation(bp);
-                        }
-                    }
-                }
-                plugin.getGameManager().registerArena(bw);
-            }
             case SKYWARS -> {
                 SkyWarsGame sw = new SkyWarsGame(plugin, arenaId, displayName, 2, Math.max(2, map.getTeamCount()) * 2, 60);
                 sw.setLobbySpawn(waitingLobby);

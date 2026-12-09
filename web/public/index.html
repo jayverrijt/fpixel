@@ -92,7 +92,7 @@
           </div>
           <h1 class="hero-title">Welkom op <span class="glow-accent">FPixel Network</span></h1>
           <p class="hero-description">
-            Fontys Hypixel: het schaalbare Nederlandse crossplay-netwerk. Speel in de originele <strong>Survival SMP</strong>, beheer je eigen persoonlijke <strong>Spelerwereld (Realm)</strong> met zero-downtime backups, ontwerp minigame arena's in de <strong>Map Maker</strong> of strijd in BedWars, SkyWars en Duels.
+            Fontys Hypixel: het schaalbare Nederlandse crossplay-netwerk. Speel in de originele <strong>Survival SMP</strong>, beheer je eigen persoonlijke <strong>Spelerwereld (Realm)</strong> met zero-downtime backups, ontwerp minigame arena's in de <strong>Map Maker</strong> of strijd in SkyWars en Duels.
           </p>
 
           <!-- IP & Port Copy Cards -->
@@ -172,18 +172,6 @@
               <span>Speed Pads</span>
               <span>Slime Springboards</span>
               <span>Checkpoint Tracking</span>
-            </div>
-          </div>
-
-          <!-- 3. BedWars -->
-          <div class="gamemode-card gm-bedwars">
-            <div class="gm-badge-tag">POPULAIR</div>
-            <h3>BedWars</h3>
-            <p>Bescherm je bed en sloop de vijandelijke basissen. Upgrade je team met ijzer, goud en emeralds uit de generatoren op 10 unieke versterkte arena's.</p>
-            <div class="gm-specs">
-              <span>10 Fortified Arenas</span>
-              <span>Generator Upgrades</span>
-              <span>2-8 Speler Teams</span>
             </div>
           </div>
 
@@ -329,7 +317,7 @@
         <div class="panel-header-left">
           <span class="panel-tag">#RESPECTTHECOMMUNITY</span>
           <h2>Minigame Map Maker</h2>
-          <p>Bouw arena's voor alle 8 minigames in een void-bouwwereld. Voor BedWars & SkyWars worden basis- en middeneilanden automatisch klaargezet!</p>
+          <p>Bouw arena's voor alle minigames in een void-bouwwereld. Voor SkyWars worden basis- en middeneilanden automatisch klaargezet!</p>
         </div>
         <div class="panel-header-right">
           <button class="btn btn-purple" onclick="openCreateMapModal()">
@@ -345,7 +333,7 @@
 
       <div id="maker-empty" class="empty-state" style="display: none;">
         <h3>Nog geen maps ontworpen</h3>
-        <p>Start met het bouwen van een eigen BedWars, SkyWars of Parkour arena en dien hem in voor staff review!</p>
+        <p>Start met het bouwen van een eigen SkyWars of Parkour arena en dien hem in voor staff review!</p>
       </div>
 
       <div id="maker-grid" class="maker-grid" style="display: none;">
@@ -491,7 +479,6 @@
               <label>Gamemode:</label>
               <select id="kit-gamemode">
                 <option value="SKYWARS">SKYWARS</option>
-                <option value="BEDWARS">BEDWARS</option>
                 <option value="PVP">PVP</option>
                 <option value="BRIDGE">BRIDGE</option>
                 <option value="SUMO">SUMO</option>
@@ -866,7 +853,6 @@
         <div class="form-group">
           <label>Minigame Type:</label>
           <select id="create-map-type">
-            <option value="BEDWARS">BedWars (Auto-eiland generator)</option>
             <option value="SKYWARS">SkyWars (Auto-eiland generator)</option>
             <option value="PARKOUR">Parkour Studio</option>
             <option value="TNTRUN">TNT Run</option>

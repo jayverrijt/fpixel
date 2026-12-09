@@ -1580,7 +1580,7 @@ app.get('/api/admin/kits', (req, res) => {
   res.json({
     success: true,
     kits: getCustomKits(),
-    gameTypes: ['SKYWARS', 'BEDWARS', 'PVP', 'BRIDGE', 'SUMO', 'TNTRUN', 'PARKOUR', 'MURDER_MYSTERY', 'PROP_HUNT']
+    gameTypes: ['SKYWARS', 'PVP', 'BRIDGE', 'SUMO', 'TNTRUN', 'PARKOUR', 'MURDER_MYSTERY', 'PROP_HUNT']
   });
 });
 
@@ -1590,7 +1590,7 @@ app.post('/api/admin/kits/save', async (req, res) => {
     return res.status(403).json({ error: 'Alleen [ADMIN] en [OWNER] kunnen custom kits aanmaken.' });
   }
   const { gameType, id, name, icon, helmet, chestplate, leggings, boots, items } = req.body;
-  const validGames = ['SKYWARS', 'BEDWARS', 'PVP', 'BRIDGE', 'SUMO', 'TNTRUN', 'PARKOUR', 'MURDER_MYSTERY', 'PROP_HUNT'];
+  const validGames = ['SKYWARS', 'PVP', 'BRIDGE', 'SUMO', 'TNTRUN', 'PARKOUR', 'MURDER_MYSTERY', 'PROP_HUNT'];
   const cleanGame = String(gameType || '').toUpperCase().trim();
   if (!validGames.includes(cleanGame)) {
     return res.status(400).json({ error: 'Ongeldige gamemode: ' + cleanGame });
@@ -2052,23 +2052,6 @@ function getPlayerWorlds() {
     }
   }
 
-  // Ensure ORIGIN1 is always present as the primary survival world
-  if (!worlds['ORIGIN1']) {
-    worlds['ORIGIN1'] = {
-      uid: 'ORIGIN1',
-      name: 'Survival SMP (Origineel)',
-      creatorName: 'Jay_V0',
-      createdAt: 1731522000000,
-      cheatsEnabled: false,
-      seed: 0,
-      difficulty: 'NORMAL',
-      defaultGameMode: 'SURVIVAL',
-      isPrimarySmp: true,
-      sharedPlayers: {},
-      locked: false
-    };
-  }
-
   return worlds;
 }
 
@@ -2333,7 +2316,7 @@ app.get('/api/worlds/backups/:uid', (req, res) => {
 
   const { exec } = require('child_process');
 
-  if (w.isPrimarySmp || uid === 'ORIGIN1') {
+  if (w.isPrimarySmp) {
     // Read commits from daily backups branch
     exec('git log origin/daily_backups --format="%h|%an|%ad|%s" --date=short -n 25', { cwd: path.join(__dirname, '..') }, (err, stdout) => {
       if (err) {
@@ -2390,7 +2373,7 @@ app.post('/api/worlds/restore', async (req, res) => {
     return res.status(403).json({ error: 'Alleen de maker kan een restore uitvoeren.' });
   }
 
-  if (w.isPrimarySmp || uid === 'ORIGIN1') {
+  if (w.isPrimarySmp) {
     const { exec } = require('child_process');
     const restoreScript = path.join(__dirname, '../scripts/restore_survival_backup.sh');
     if (fs.existsSync(restoreScript)) {

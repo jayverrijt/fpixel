@@ -13,7 +13,6 @@ import net.fpixel.game.GameState;
 import net.fpixel.game.kits.CustomKitManager;
 import net.fpixel.game.scuffed.ScuffedModeManager;
 import net.fpixel.game.spectator.SpectatorManager;
-import net.fpixel.games.bedwars.BedWarsGame;
 import net.fpixel.games.bridge.BridgeGame;
 import net.fpixel.games.murdermystery.MurderMysteryGame;
 import net.fpixel.games.parkour.ParkourGame;
@@ -109,16 +108,6 @@ class AllGamemodesE2ETest {
         Location spawn2 = new Location(world, 10.5, 100, 0.5);
 
         return switch (gameType) {
-            case "BEDWARS" -> {
-                BedWarsGame bw = new BedWarsGame(plugin, "e2e-bw", "E2E BedWars", 2, 8);
-                bw.setLobbySpawn(center);
-                bw.setSpectatorSpawn(center);
-                bw.getTeam("RED").setSpawnLocation(spawn1);
-                bw.getTeam("RED").setBedLocation(new Location(world, -12, 100, 0));
-                bw.getTeam("BLUE").setSpawnLocation(spawn2);
-                bw.getTeam("BLUE").setBedLocation(new Location(world, 12, 100, 0));
-                yield bw;
-            }
             case "SKYWARS" -> {
                 SkyWarsGame sw = new SkyWarsGame(plugin, "e2e-sw", "E2E SkyWars", 2, 8, 40);
                 sw.setLobbySpawn(center);
@@ -190,7 +179,6 @@ class AllGamemodesE2ETest {
 
     @ParameterizedTest(name = "{0} ({1})")
     @CsvSource({
-            "BEDWARS, JAVA", "BEDWARS, BEDROCK",
             "SKYWARS, JAVA", "SKYWARS, BEDROCK",
             "BRIDGE, JAVA", "BRIDGE, BEDROCK",
             "PARKOUR, JAVA", "PARKOUR, BEDROCK",

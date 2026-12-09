@@ -42,6 +42,8 @@ public class PlayerWorldManager implements Listener {
     private final Map<String, PlayerWorld> worlds = new ConcurrentHashMap<>();
     private final Map<UUID, String> currentWorldSession = new ConcurrentHashMap<>();
 
+    public static final String MIGRATED_SMP_UID = "SMP01";
+
     public PlayerWorldManager(FPixelPlugin plugin) {
         this.plugin = plugin;
         this.worldsFile = new File(plugin.getDataFolder(), "player_worlds.json");
@@ -57,7 +59,7 @@ public class PlayerWorldManager implements Listener {
 
         initGitRepo();
         loadWorlds();
-        initDefaultSmp();
+        migrateOriginWorld();
         startAutoSaveTask();
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
@@ -143,29 +145,119 @@ public class PlayerWorldManager implements Listener {
         }
     }
 
-    private void initDefaultSmp() {
-        boolean smpFound = false;
+    /**
+     * One-time migration of legacy ORIGIN1 / primary SMP into a standard shared PlayerWorld
+     * with a new UID (SMP01), owned by Jay_V0, cheats enabled, and shared with initial members.
+     */
+    public synchronized void migrateOriginWorld() {
+        boolean changed = false;
+
+        // Remove legacy ORIGIN1 or any primarySmp flag entries
+        PlayerWorld legacy = worlds.remove("ORIGIN1");
+        if (legacy != null) {
+            changed = true;
+        }
         for (PlayerWorld pw : worlds.values()) {
-            if (pw.isPrimarySmp() || "ORIGIN1".equalsIgnoreCase(pw.getUid())) {
-                smpFound = true;
-                break;
+            if (pw.isPrimarySmp()) {
+                pw.setPrimarySmp(false);
+                changed = true;
             }
         }
 
-        if (!smpFound) {
+        File serverDir = plugin.getServer().getWorldContainer();
+        File legacySurvivalDir = new File(serverDir, "survival");
+        File targetWorldDir = new File(worldsContainerDir, MIGRATED_SMP_UID);
+
+        boolean hasOriginData = legacy != null || legacySurvivalDir.exists() || targetWorldDir.exists();
+        if (hasOriginData && !worlds.containsKey(MIGRATED_SMP_UID)) {
+            migrateWorldDirectory(legacySurvivalDir, targetWorldDir);
+            migrateDimensionDirectory(serverDir, "survival_nether", "world_nether", new File(worldsContainerDir, MIGRATED_SMP_UID + "_nether"));
+            migrateDimensionDirectory(serverDir, "survival_the_end", "world_the_end", new File(worldsContainerDir, MIGRATED_SMP_UID + "_the_end"));
+            migratePlayerDataFiles();
+
             PlayerWorld smp = new PlayerWorld(
-                    "ORIGIN1",
+                    MIGRATED_SMP_UID,
                     "Survival SMP (Origineel)",
                     null,
                     "Jay_V0",
                     0L,
-                    false,
-                    true
+                    true,
+                    "SURVIVAL",
+                    "NORMAL",
+                    false
             );
-            worlds.put("ORIGIN1", smp);
-            saveWorlds();
-            plugin.getLogger().info("Registered primary Survival SMP (ORIGIN1) linked to Jay_V0.");
+            smp.setPublicWorld(false);
+            smp.setInitialized(true);
+            smp.getSharedPlayers().put("smileygaming27", true);
+            smp.getSharedPlayers().put("minieheks", true);
+            smp.getSharedPlayers().put("amigapower2018", true);
+            worlds.put(MIGRATED_SMP_UID, smp);
+            changed = true;
+            plugin.getLogger().info("Migrated ORIGIN1 to standard PlayerWorld " + MIGRATED_SMP_UID + " (Owner: Jay_V0, cheats: true, shared with SmileyGaming27, .minieheks, Amigapower2018).");
         }
+
+        if (changed) {
+            saveWorlds();
+        }
+    }
+
+    private void migrateWorldDirectory(File source, File target) {
+        if (source == null || !source.exists() || !source.isDirectory() || target.exists()) {
+            return;
+        }
+        try {
+            copyDirectory(source.toPath(), target.toPath());
+            plugin.getLogger().info("Copied legacy world folder " + source.getName() + " -> player_worlds/" + target.getName());
+        } catch (IOException e) {
+            plugin.getLogger().warning("Could not copy legacy world folder " + source.getName() + ": " + e.getMessage());
+        }
+    }
+
+    private void migrateDimensionDirectory(File serverDir, String primaryName, String fallbackName, File target) {
+        if (target.exists()) return;
+        File src = new File(serverDir, primaryName);
+        if (!src.exists()) {
+            src = new File(serverDir, fallbackName);
+        }
+        if (src.exists() && src.isDirectory()) {
+            migrateWorldDirectory(src, target);
+        }
+    }
+
+    private void migratePlayerDataFiles() {
+        File legacyDataDir = new File(plugin.getDataFolder(), "survival_data");
+        if (!legacyDataDir.exists() || !legacyDataDir.isDirectory()) return;
+        File targetDataDir = new File(dataDir, MIGRATED_SMP_UID);
+        targetDataDir.mkdirs();
+        File[] files = legacyDataDir.listFiles((dir, name) -> name.endsWith(".yml"));
+        if (files == null) return;
+        for (File f : files) {
+            File dest = new File(targetDataDir, f.getName());
+            if (!dest.exists()) {
+                try {
+                    java.nio.file.Files.copy(f.toPath(), dest.toPath());
+                } catch (IOException e) {
+                    plugin.getLogger().warning("Could not migrate player data " + f.getName() + ": " + e.getMessage());
+                }
+            }
+        }
+    }
+
+    private void copyDirectory(java.nio.file.Path source, java.nio.file.Path target) throws IOException {
+        java.nio.file.Files.walk(source).forEach(srcPath -> {
+            try {
+                java.nio.file.Path rel = source.relativize(srcPath);
+                if (rel.toString().equals("session.lock") || rel.toString().endsWith("/session.lock")) return;
+                java.nio.file.Path destPath = target.resolve(rel);
+                if (java.nio.file.Files.isDirectory(srcPath)) {
+                    java.nio.file.Files.createDirectories(destPath);
+                } else {
+                    java.nio.file.Files.copy(srcPath, destPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
     }
 
     public Collection<PlayerWorld> getAllWorlds() {
@@ -274,21 +366,6 @@ public class PlayerWorldManager implements Listener {
     }
 
     public World getOverworld(PlayerWorld pw) {
-        if (pw.isPrimarySmp()) {
-            World w = Bukkit.getWorld("survival");
-            if (w == null) {
-                try {
-                    w = new WorldCreator("survival").createWorld();
-                } catch (Exception ignored) {}
-            }
-            if (w != null) {
-                w.setPVP(true);
-                return w;
-            }
-            World def = Bukkit.getWorld("world");
-            if (def != null) def.setPVP(true);
-            return def;
-        }
         String path = "player_worlds/" + pw.getUid();
         World w = Bukkit.getWorld(path);
         boolean isNew = !pw.isInitialized();
@@ -500,14 +577,6 @@ public class PlayerWorldManager implements Listener {
             return false;
         }
 
-        // Check if this is the primary SMP world (ORIGIN1)
-        if (pw.isPrimarySmp() || "ORIGIN1".equalsIgnoreCase(pw.getUid())) {
-            currentWorldSession.put(player.getUniqueId(), pw.getUid());
-            plugin.getSurvivalManager().sendToSurvival(player);
-            plugin.getScoreboardManager().remove(player);
-            return true;
-        }
-
         // Save previous world state if needed
         String oldUid = currentWorldSession.get(player.getUniqueId());
         if (oldUid != null && !oldUid.equalsIgnoreCase(uid)) {
@@ -541,16 +610,19 @@ public class PlayerWorldManager implements Listener {
         new net.fpixel.worlds.menus.PlayerWorldsMenu(plugin, this, player).open();
     }
 
+    public void clearSession(Player player) {
+        if (player == null) return;
+        String oldUid = currentWorldSession.remove(player.getUniqueId());
+        if (oldUid != null) {
+            savePlayerState(player, oldUid);
+        }
+    }
+
     // -------------------------------------------------------------
     // PER-WORLD INVENTORY & STATE PERSISTENCE
     // -------------------------------------------------------------
     public void savePlayerState(Player player, String worldUid) {
         if (player == null || worldUid == null) return;
-        PlayerWorld pw = getWorld(worldUid);
-        if (pw != null && (pw.isPrimarySmp() || "ORIGIN1".equalsIgnoreCase(worldUid))) {
-            plugin.getSurvivalManager().getProfileManager().saveProfile(player);
-            return;
-        }
 
         try {
             File dir = new File(dataDir, worldUid.toUpperCase());
@@ -598,11 +670,6 @@ public class PlayerWorldManager implements Listener {
     public void loadPlayerState(Player player, String worldUid) {
         if (player == null || worldUid == null) return;
         PlayerWorld pw = getWorld(worldUid);
-        if (pw != null && (pw.isPrimarySmp() || "ORIGIN1".equalsIgnoreCase(worldUid))) {
-            World ow = getOverworld(pw);
-            plugin.getSurvivalManager().getProfileManager().loadProfile(player, ow != null ? ow : player.getWorld());
-            return;
-        }
 
         File file = new File(new File(dataDir, worldUid.toUpperCase()), player.getUniqueId() + ".yml");
         if (!file.exists()) {
@@ -720,24 +787,24 @@ public class PlayerWorldManager implements Listener {
             return;
         }
 
-        // If leaving a custom realm (not primary SMP), save that player's realm state
-        if (fromPw != null && !fromPw.isPrimarySmp()) {
+        // If leaving a player world, save that player's realm state
+        if (fromPw != null) {
             savePlayerState(player, fromPw.getUid());
         }
 
-        // If entering a custom realm (not primary SMP), load that player's realm state
-        if (toPw != null && !toPw.isPrimarySmp()) {
+        // If entering a player world, load that player's realm state
+        if (toPw != null) {
             currentWorldSession.put(player.getUniqueId(), toPw.getUid());
             loadPlayerState(player, toPw.getUid());
             plugin.getScoreboardManager().remove(player);
             Bukkit.broadcast(ChatUtil.component("§e" + player.getName() + " joined the " + toPw.getName() + " realm."));
-        } else if (toPw == null) {
+        } else {
             // Player returned to Hub or Minigames
             currentWorldSession.remove(player.getUniqueId());
-            player.setGameMode(GameMode.SURVIVAL);
-            player.setAllowFlight(false);
-            player.setFlying(false);
             if (plugin.getLobbyManager().isLobbyWorld(player.getWorld())) {
+                player.setGameMode(GameMode.ADVENTURE);
+                player.setAllowFlight(true);
+                player.setFlying(false);
                 plugin.getLobbyManager().giveLobbyItems(player);
             }
         }
@@ -747,11 +814,11 @@ public class PlayerWorldManager implements Listener {
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
         PlayerWorld pw = getWorldForLocation(player.getLocation());
-        if (pw == null) {
-            String uid = currentWorldSession.get(player.getUniqueId());
-            if (uid != null) pw = getWorld(uid);
-        }
-        if (pw != null && !pw.isPrimarySmp()) {
+        if (pw != null) {
+            if (!pw.canAccess(player) && !player.hasPermission("fpixel.admin") && !player.isOp()) {
+                event.setRespawnLocation(plugin.getLobbyManager().getSpawnLocation());
+                return;
+            }
             World ow = getOverworld(pw);
             if (ow != null) {
                 Location bed = player.getRespawnLocation();
@@ -886,15 +953,7 @@ public class PlayerWorldManager implements Listener {
     public PlayerWorld getWorldFromWorldName(String worldName) {
         if (worldName == null) return null;
         if (worldName.equalsIgnoreCase("world")) {
-            return null; // The default world 'world' is the Lobby Hub!
-        }
-        if (worldName.equalsIgnoreCase("survival")) {
-            return worlds.get("ORIGIN1");
-        }
-        if (worldName.equalsIgnoreCase("world_nether") || worldName.equalsIgnoreCase("the_nether")
-                || worldName.equalsIgnoreCase("world_the_end") || worldName.equalsIgnoreCase("the_end")
-                || worldName.equalsIgnoreCase("survival_nether") || worldName.equalsIgnoreCase("survival_the_end")) {
-            return worlds.get("ORIGIN1");
+            return null; // The default world 'world' is the Lobby Hub (Hoofdwereld)
         }
         if (worldName.startsWith("player_worlds/")) {
             String sub = worldName.substring("player_worlds/".length());
@@ -924,8 +983,8 @@ public class PlayerWorldManager implements Listener {
                 String dateStr = new SimpleDateFormat("yyyy+MM+dd+HHmm").format(new Date());
                 String commitMsg = requester + "+" + pw.getName().replace(" ", "_") + "+" + dateStr;
 
-                File repoDir = pw.isPrimarySmp() ? plugin.getServer().getWorldContainer() : worldsContainerDir;
-                String targetPath = pw.isPrimarySmp() ? "world" : pw.getUid();
+                File repoDir = worldsContainerDir;
+                String targetPath = pw.getUid();
 
                 runGitCommand(repoDir, "add", targetPath);
                 runGitCommand(repoDir, "commit", "-m", commitMsg);
@@ -954,8 +1013,8 @@ public class PlayerWorldManager implements Listener {
 
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                 try {
-                    File repoDir = pw.isPrimarySmp() ? plugin.getServer().getWorldContainer() : worldsContainerDir;
-                    String targetPath = pw.isPrimarySmp() ? "world" : pw.getUid();
+                    File repoDir = worldsContainerDir;
+                    String targetPath = pw.getUid();
 
                     runGitCommand(repoDir, "checkout", commitHash, "--", targetPath);
 

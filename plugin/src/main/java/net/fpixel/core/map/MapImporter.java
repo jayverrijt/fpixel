@@ -2,7 +2,6 @@ package net.fpixel.core.map;
 
 import net.fpixel.FPixelPlugin;
 import net.fpixel.core.util.ChatUtil;
-import net.fpixel.games.bedwars.BedWarsGame;
 import net.fpixel.games.bridge.BridgeGame;
 import net.fpixel.games.murdermystery.MurderMysteryGame;
 import net.fpixel.games.parkour.ParkourGame;
@@ -67,9 +66,6 @@ public class MapImporter {
             String name = zip.getName().toLowerCase();
             if (name.contains("hub") || name.contains("lobby")) {
                 importHub(Bukkit.getConsoleSender(), zip.getName());
-            } else if (name.startsWith("bw_") || name.contains("bedwars")) {
-                String mapName = sanitizeName(zip.getName());
-                importMinigameMap(Bukkit.getConsoleSender(), "BEDWARS", mapName, zip.getName());
             } else if (name.startsWith("sw_") || name.contains("skywars")) {
                 String mapName = sanitizeName(zip.getName());
                 importMinigameMap(Bukkit.getConsoleSender(), "SKYWARS", mapName, zip.getName());
@@ -177,12 +173,6 @@ public class MapImporter {
             String arenaId = "custom-" + gameType.toLowerCase() + "-" + (importedMaps.size() + 1);
 
             switch (gameType.toUpperCase()) {
-                case "BEDWARS" -> {
-                    BedWarsGame bw = new BedWarsGame(plugin, arenaId, displayName, 2, 8);
-                    bw.setLobbySpawn(waitingLobby.clone().add(0, 1, 0));
-                    bw.setSpectatorSpawn(waitingLobby.clone().add(0, 5, 0));
-                    plugin.getGameManager().registerArena(bw);
-                }
                 case "SKYWARS" -> {
                     SkyWarsGame sw = new SkyWarsGame(plugin, arenaId, displayName, 2, 8, 40);
                     sw.setLobbySpawn(waitingLobby.clone().add(0, 1, 0));

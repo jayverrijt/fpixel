@@ -5,7 +5,6 @@ import net.fpixel.core.rank.Rank;
 import net.fpixel.core.user.FPixelUser;
 import net.fpixel.core.util.ChatUtil;
 import net.fpixel.game.Arena;
-import net.fpixel.games.bedwars.BedWarsShop;
 import net.fpixel.lobby.menus.GameSelectorMenu;
 import net.fpixel.lobby.menus.MapSelectMenu;
 import net.fpixel.lobby.menus.PlayerHiderMenu;
@@ -130,6 +129,24 @@ public class LobbyListener implements Listener {
         }
     }
 
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onRespawn(PlayerRespawnEvent event) {
+        Player player = event.getPlayer();
+        boolean inPlayerWorld = plugin.getPlayerWorldManager() != null
+                && plugin.getPlayerWorldManager().getWorldForLocation(player.getLocation()) != null;
+        if (inPlayerWorld) {
+            return;
+        }
+        if (plugin.getGameManager().getPlayerArena(player) != null) {
+            return;
+        }
+        // Hub (world) is the main world: never respawn in a survival/player world from a stale bed spawn
+        Location respawnWorldLoc = event.getRespawnLocation();
+        if (respawnWorldLoc == null || respawnWorldLoc.getWorld() == null
+                || !plugin.getLobbyManager().isLobbyWorld(respawnWorldLoc.getWorld())) {
+            event.setRespawnLocation(plugin.getLobbyManager().getSpawnLocation());
+        }
+    }
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
@@ -387,9 +404,6 @@ public class LobbyListener implements Listener {
             PlayerHiderMenu.handleClick(plugin, player, event.getRawSlot());
         } else if (title.contains("My Profile & Stats")) {
             event.setCancelled(true);
-        } else if (title.contains("BedWars Item Shop") || title.contains("BedWars Team Upgrades")) {
-            event.setCancelled(true);
-            BedWarsShop.handleClick(player, event.getRawSlot());
         } else if (title.contains("Select SkyWars Kit")) {
             event.setCancelled(true);
             net.fpixel.games.skywars.SkyWarsKitMenu.handleClick(plugin, player, event.getRawSlot());

@@ -4,7 +4,6 @@ import net.fpixel.FPixelPlugin;
 import net.fpixel.core.util.ChatUtil;
 import net.fpixel.game.Arena;
 import net.fpixel.game.GameState;
-import net.fpixel.games.bedwars.BedWarsGame;
 import net.fpixel.games.bridge.BridgeGame;
 import net.fpixel.games.pvp.PvPGame;
 import net.fpixel.games.skywars.SkyWarsGame;
@@ -96,15 +95,6 @@ public class TestingManager implements Listener {
                 Location s2 = bridge.getBlueCage() != null ? bridge.getBlueCage() : bridge.getBlueSpawn();
                 if (s2 != null) {
                     bot.spawnEntity(s2, "BRIDGE");
-                }
-            }
-        } else if (arena instanceof BedWarsGame bw) {
-            var blueTeam = bw.getTeam("BLUE");
-            for (SimulatedPlayer bot : arena.getSimulatedPlayers().values()) {
-                if (blueTeam != null && blueTeam.getSpawnLocation() != null) {
-                    blueTeam.addMember(bot.getUuid());
-                    blueTeam.setBedAlive(true);
-                    bot.spawnEntity(blueTeam.getSpawnLocation(), "BEDWARS");
                 }
             }
         } else if (arena instanceof SkyWarsGame sw) {

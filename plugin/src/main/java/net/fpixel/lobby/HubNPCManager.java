@@ -101,20 +101,6 @@ public class HubNPCManager implements Listener {
                 new ItemBuilder(Material.TRIDENT).build()
         ));
 
-        // 3. BedWars (Medieval Village: -56.5, 100, 0.5) facing East (yaw 90)
-        list.add(new NPCDefinition(
-                "bedwars",
-                "§c§lBEDWARS",
-                "§710 Fortified Maps",
-                new Location(world, -56.5, y, 0.5, 90f, 0f),
-                new ItemBuilder(Material.RED_WOOL).build(),
-                new ItemBuilder(Material.IRON_CHESTPLATE).build(),
-                new ItemBuilder(Material.IRON_LEGGINGS).build(),
-                new ItemBuilder(Material.IRON_BOOTS).build(),
-                new ItemBuilder(Material.DIAMOND_SWORD).build(),
-                new ItemBuilder(Material.RED_BED).build()
-        ));
-
         // 4. SkyWars (East Celestial Shrine: 58.5, 100, 10.5) facing West (yaw 270)
         list.add(new NPCDefinition(
                 "skywars",
@@ -353,9 +339,6 @@ public class HubNPCManager implements Listener {
         switch (npcId) {
             case "survival" -> {
                 plugin.getSurvivalManager().sendToSurvival(player);
-            }
-            case "bedwars" -> {
-                plugin.getGameManager().joinQueue(player, "BEDWARS");
             }
             case "skywars" -> {
                 plugin.getGameManager().joinQueue(player, "SKYWARS");

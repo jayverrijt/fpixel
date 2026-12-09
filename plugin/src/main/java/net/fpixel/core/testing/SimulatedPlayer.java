@@ -100,13 +100,6 @@ public class SimulatedPlayer {
                     eq.setItemInOffHand(new ItemBuilder(Material.SHIELD).build());
                     zombie.setHealth(20.0);
                 }
-                case "BEDWARS" -> {
-                    eq.setChestplate(new ItemBuilder(Material.LEATHER_CHESTPLATE).leatherColor(Color.BLUE).build());
-                    eq.setLeggings(new ItemBuilder(Material.LEATHER_LEGGINGS).leatherColor(Color.BLUE).build());
-                    eq.setBoots(new ItemBuilder(Material.LEATHER_BOOTS).leatherColor(Color.BLUE).build());
-                    eq.setItemInMainHand(new ItemBuilder(Material.WOODEN_SWORD).build());
-                    zombie.setHealth(20.0);
-                }
                 case "BRIDGE" -> {
                     eq.setChestplate(new ItemBuilder(Material.CHAINMAIL_CHESTPLATE).build());
                     eq.setLeggings(new ItemBuilder(Material.IRON_LEGGINGS).build());

@@ -212,7 +212,7 @@ public class WatchdogListener implements Listener {
 
         // 2. Fly & Mid-Air Hover Check
 
-        // Minigames (SkyWars, BedWars, The Bridge, Parkour) feature bridging, clutching, and knockback:
+        // Minigames (SkyWars, The Bridge, Parkour) feature bridging, clutching, and knockback:
         // do not run mid-air hover penalties during active minigames
         if (plugin.getGameManager() != null && plugin.getGameManager().getPlayerArena(player) != null) {
             airTicks.put(uid, 0);

@@ -1,9 +1,6 @@
 package net.fpixel.core.map;
 
 import net.fpixel.FPixelPlugin;
-import net.fpixel.games.bedwars.BedWarsGame;
-import net.fpixel.games.bedwars.BedWarsSpawner;
-import net.fpixel.games.bedwars.BedWarsTeam;
 import net.fpixel.games.bridge.BridgeGame;
 import net.fpixel.games.murdermystery.MurderMysteryGame;
 import net.fpixel.games.parkour.ParkourGame;
@@ -41,11 +38,8 @@ public class WorldManager {
         // 1. Grand Castle Hub in default world at (0, 100, 0)
         buildGrandHub(defaultWorld);
 
-        // Dedicated pure void world for all minigames (Sumo, TNT Run, SkyWars, BedWars, Parkour, Bridge, Murder Mystery, Prop Hunt)
+        // Dedicated pure void world for all minigames (Sumo, TNT Run, SkyWars, Parkour, Bridge, Murder Mystery, Prop Hunt)
         World arenaWorld = getOrCreateArenaWorld(defaultWorld);
-
-        // 2. Global Multiplayer BedWars (Min 3, Max 8-16) - Loads downloaded worlds if available
-        setupGlobalBedWarsMaps(arenaWorld);
 
         // 3. Global Multiplayer SkyWars (Min 3, Max 12)
         setupGlobalSkyWarsMaps(arenaWorld);
@@ -1078,155 +1072,6 @@ public class WorldManager {
 
 
     // =========================================================================
-    // 2. Global BedWars Maps (Min 3, Max 16)
-    // =========================================================================
-
-    private void setupGlobalBedWarsMaps(World defaultWorld) {
-        String[] mapNames = {
-                "Airshow", "Lighthouse", "Amazon", "Apollo", "Cascade",
-                "Kingdom Castle", "Sandstone Citadel", "Cyber Spire", "Frozen Bastion", "Nether Fortress"
-        };
-
-        Material[][] bwPalettes = {
-                // 0. Airshow: Aeronautical / Skyport
-                {Material.SMOOTH_STONE, Material.WHITE_CONCRETE, Material.POLISHED_ANDESITE},
-                // 1. Lighthouse: Marine / Ocean Coastal
-                {Material.PRISMARINE_BRICKS, Material.DARK_PRISMARINE, Material.SMOOTH_SANDSTONE},
-                // 2. Amazon: Jungle Temple / Rain Forest
-                {Material.MOSS_BLOCK, Material.MUD_BRICKS, Material.CHISELED_STONE_BRICKS},
-                // 3. Apollo: Lunar Observatory / Space Colony
-                {Material.END_STONE_BRICKS, Material.PURPUR_BLOCK, Material.GRAY_CONCRETE},
-                // 4. Cascade: Mountain Pine / Alpine Springs
-                {Material.STONE_BRICKS, Material.SPRUCE_PLANKS, Material.COBBLESTONE},
-                // 5. Kingdom Castle: Royal Medieval Keep
-                {Material.STONE_BRICKS, Material.OAK_PLANKS, Material.CRACKED_STONE_BRICKS},
-                // 6. Sandstone Citadel: Desert Palace / Bazaar
-                {Material.CUT_SANDSTONE, Material.SMOOTH_SANDSTONE, Material.RED_SANDSTONE},
-                // 7. Cyber Spire: Neon Grid / Cyberpunk
-                {Material.POLISHED_BLACKSTONE_BRICKS, Material.CYAN_CONCRETE, Material.MAGENTA_CONCRETE},
-                // 8. Frozen Bastion: Arctic Fortress / Glacier
-                {Material.PACKED_ICE, Material.BLUE_ICE, Material.SNOW_BLOCK},
-                // 9. Nether Fortress: Brimstone Citadel
-                {Material.NETHER_BRICKS, Material.RED_NETHER_BRICKS, Material.POLISHED_BLACKSTONE}
-        };
-
-        for (int i = 0; i < mapNames.length; i++) {
-            String name = mapNames[i];
-            String id = "bw-" + (i + 1);
-            World mapWorld = loadOrCreateWorld(name, defaultWorld);
-
-            int cx = (mapWorld.equals(defaultWorld)) ? (i + 1) * 350 : 0;
-            int cy = 100;
-            int cz = (mapWorld.equals(defaultWorld)) ? 0 : 0;
-
-            Location waitingLoc = new Location(mapWorld, cx + 0.5, cy + 55, cz + 0.5);
-
-            Material[] pal = bwPalettes[i % bwPalettes.length];
-
-            if (mapWorld.equals(defaultWorld)) {
-                // Clear old arena blocks before building
-                MapBuilder.fillBox(mapWorld, cx - 85, cy - 25, cz - 70, cx + 85, cy + 35, cz + 70, Material.AIR);
-
-                // 1. Middle Island: Natural floating island with unique palette
-                MapBuilder.buildFloatingIslandNatural(mapWorld, cx, cy, cz, 18, pal[0], pal[1], pal[2]);
-
-                // Contested Elevated Emerald Altar in center (accessible via 4 stairs, elevated at Y + 3)
-                MapBuilder.fillBox(mapWorld, cx - 3, cy + 1, cz - 3, cx + 3, cy + 2, cz + 3, pal[0]);
-                MapBuilder.fillBox(mapWorld, cx - 2, cy + 3, cz - 2, cx + 2, cy + 3, cz + 2, pal[2]);
-                // 4 Staircases leading up to the platform (North, South, East, West)
-                for (int s = 1; s <= 3; s++) {
-                    mapWorld.getBlockAt(cx, cy + s, cz - 4 + s).setType(Material.STONE_BRICK_STAIRS, false);
-                    mapWorld.getBlockAt(cx, cy + s, cz + 4 - s).setType(Material.STONE_BRICK_STAIRS, false);
-                    mapWorld.getBlockAt(cx - 4 + s, cy + s, cz).setType(Material.STONE_BRICK_STAIRS, false);
-                    mapWorld.getBlockAt(cx + 4 - s, cy + s, cz).setType(Material.STONE_BRICK_STAIRS, false);
-                }
-                // Center Emerald generator on top
-                mapWorld.getBlockAt(cx, cy + 3, cz).setType(Material.EMERALD_BLOCK, false);
-                // 4 Corner pillars with lanterns
-                int[][] corn = {{-2, -2}, {-2, 2}, {2, -2}, {2, 2}};
-                for (int[] c : corn) {
-                    mapWorld.getBlockAt(cx + c[0], cy + 4, cz + c[1]).setType(Material.STONE_BRICK_WALL, false);
-                    mapWorld.getBlockAt(cx + c[0], cy + 5, cz + c[1]).setType(Material.LANTERN, false);
-                }
-
-                // 2. Red Island: (rx = cx - 48)
-                int rx = cx - 48;
-                MapBuilder.buildFloatingIslandNatural(mapWorld, rx, cy, cz, 15, pal[0], pal[1], pal[2]);
-
-                // Open-air Bed placed directly on flat island ground (NO lanterns or pedestals so players can defend with blocks)
-                MapBuilder.placeBed(mapWorld, rx - 7, cy + 1, cz, org.bukkit.block.BlockFace.EAST, Material.RED_BED);
-
-                // Fortified Base Forge Structure (7x7) housing Spawners, Shopkeeper, and Upgrades NPC inside!
-                MapBuilder.buildBedWarsBaseForge(mapWorld, rx + 2, cy, cz - 3, pal[0], pal[1], pal[2]);
-                mapWorld.getBlockAt(rx + 5, cy, cz).setType(Material.IRON_BLOCK, false);
-                mapWorld.getBlockAt(rx + 6, cy, cz).setType(Material.GOLD_BLOCK, false);
-
-                // 3. Blue Island: (bx = cx + 48)
-                int bx = cx + 48;
-                MapBuilder.buildFloatingIslandNatural(mapWorld, bx, cy, cz, 15, pal[0], pal[1], pal[2]);
-
-                // Open-air Bed placed directly on flat island ground (NO lanterns or pedestals so players can defend with blocks)
-                MapBuilder.placeBed(mapWorld, bx + 7, cy + 1, cz, org.bukkit.block.BlockFace.EAST, Material.BLUE_BED);
-
-                // Fortified Base Forge Structure (7x7) housing Spawners, Shopkeeper, and Upgrades NPC inside!
-                MapBuilder.buildBedWarsBaseForge(mapWorld, bx - 8, cy, cz - 3, pal[0], pal[1], pal[2]);
-                mapWorld.getBlockAt(bx - 5, cy, cz).setType(Material.IRON_BLOCK, false);
-                mapWorld.getBlockAt(bx - 6, cy, cz).setType(Material.GOLD_BLOCK, false);
-
-                // 4. Two Diamond Islands (North and South of Middle)
-                MapBuilder.buildFloatingIslandNatural(mapWorld, cx, cy, cz - 40, 7, pal[0], pal[1], pal[2]);
-                mapWorld.getBlockAt(cx, cy, cz - 40).setType(Material.DIAMOND_BLOCK, false);
-                MapBuilder.buildPillar(mapWorld, cx - 2, cy + 1, cz - 40, 3, Material.STONE_BRICK_WALL);
-                MapBuilder.buildPillar(mapWorld, cx + 2, cy + 1, cz - 40, 3, Material.STONE_BRICK_WALL);
-
-                MapBuilder.buildFloatingIslandNatural(mapWorld, cx, cy, cz + 40, 7, pal[0], pal[1], pal[2]);
-                mapWorld.getBlockAt(cx, cy, cz + 40).setType(Material.DIAMOND_BLOCK, false);
-                MapBuilder.buildPillar(mapWorld, cx - 2, cy + 1, cz + 40, 3, Material.STONE_BRICK_WALL);
-                MapBuilder.buildPillar(mapWorld, cx + 2, cy + 1, cz + 40, 3, Material.STONE_BRICK_WALL);
-            }
-
-            MapBuilder.buildWaitingLobby(mapWorld, waitingLoc, Material.STONE_BRICKS, Material.SMOOTH_STONE, Material.WHITE_STAINED_GLASS);
-
-            BedWarsGame game = new BedWarsGame(plugin, id, "BedWars: " + name, 3, 16);
-            game.setLobbySpawn(waitingLoc.clone().add(0, 1, 0));
-            game.setSpectatorSpawn(waitingLoc.clone().add(0, 5, 0));
-
-            int rx = cx - 48;
-            int bx = cx + 48;
-
-            BedWarsTeam red = game.getTeam("RED");
-            if (red != null) {
-                // Spawn inside base forge structure
-                red.setSpawnLocation(new Location(mapWorld, rx + 5.5, cy + 1.2, cz + 0.5, -90f, 0f));
-                red.setBedLocation(new Location(mapWorld, rx - 7, cy + 1, cz));
-                red.setBedFacing(org.bukkit.block.BlockFace.EAST);
-            }
-            BedWarsTeam blue = game.getTeam("BLUE");
-            if (blue != null) {
-                // Spawn inside base forge structure
-                blue.setSpawnLocation(new Location(mapWorld, bx - 4.5, cy + 1.2, cz + 0.5, 90f, 0f));
-                blue.setBedLocation(new Location(mapWorld, bx + 7, cy + 1, cz));
-                blue.setBedFacing(org.bukkit.block.BlockFace.EAST);
-            }
-
-            // Team Base Spawners (Inside base forge structure)
-            game.addSpawner(new BedWarsSpawner(new Location(mapWorld, rx + 5.5, cy + 1.2, cz + 0.5), BedWarsSpawner.SpawnerType.IRON));
-            game.addSpawner(new BedWarsSpawner(new Location(mapWorld, rx + 5.5, cy + 1.2, cz + 0.5), BedWarsSpawner.SpawnerType.GOLD));
-            game.addSpawner(new BedWarsSpawner(new Location(mapWorld, bx - 4.5, cy + 1.2, cz + 0.5), BedWarsSpawner.SpawnerType.IRON));
-            game.addSpawner(new BedWarsSpawner(new Location(mapWorld, bx - 4.5, cy + 1.2, cz + 0.5), BedWarsSpawner.SpawnerType.GOLD));
-
-            // Middle Emerald Spawner (Elevated Altar platform, contested high ground)
-            game.addSpawner(new BedWarsSpawner(new Location(mapWorld, cx + 0.5, cy + 4.2, cz + 0.5), BedWarsSpawner.SpawnerType.EMERALD));
-
-            // Side Diamond Spawners
-            game.addSpawner(new BedWarsSpawner(new Location(mapWorld, cx + 0.5, cy + 1.2, cz - 40 + 0.5), BedWarsSpawner.SpawnerType.DIAMOND));
-            game.addSpawner(new BedWarsSpawner(new Location(mapWorld, cx + 0.5, cy + 1.2, cz + 40 + 0.5), BedWarsSpawner.SpawnerType.DIAMOND));
-
-            plugin.getGameManager().registerArena(game);
-        }
-    }
-
-    // =========================================================================
     // 3. Global SkyWars Maps (Min 3, Max 12)
     // =========================================================================
 
@@ -1535,87 +1380,6 @@ public class WorldManager {
             game.addIslandChest(c1);
             game.addIslandChest(c2);
             game.addMidChest(mid);
-
-            plugin.getGameManager().registerArena(game);
-        }
-
-        // B. 1v1 BedWars Duels (3 Arenas)
-        for (int i = 1; i <= 3; i++) {
-            int cx = -i * 250;
-            int cy = 100;
-            int cz = -650;
-            String id = "duel-bedwars-" + i;
-
-            // Clear old blocks before building
-            MapBuilder.fillBox(defaultWorld, cx - 60, cy - 20, cz - 45, cx + 60, cy + 30, cz + 45, Material.AIR);
-
-            Location waitingLoc = new Location(defaultWorld, cx + 0.5, cy + 55, cz + 0.5);
-            MapBuilder.buildWaitingLobby(defaultWorld, waitingLoc, Material.STONE_BRICKS, Material.SMOOTH_STONE, Material.RED_STAINED_GLASS);
-
-            BedWarsGame game = new BedWarsGame(plugin, id, "BedWars 1v1 Arena #" + i, 2, 2);
-            game.setLobbySpawn(waitingLoc.clone().add(0, 1, 0));
-            game.setSpectatorSpawn(waitingLoc.clone().add(0, 5, 0));
-
-            // Red & Blue 1v1 islands: Natural floating islands
-            int rx = cx - 32;
-            int bx = cx + 32;
-            MapBuilder.buildFloatingIslandNatural(defaultWorld, rx, cy, cz, 12, Material.GRASS_BLOCK, Material.DIRT, Material.STONE);
-            MapBuilder.buildFloatingIslandNatural(defaultWorld, bx, cy, cz, 12, Material.GRASS_BLOCK, Material.DIRT, Material.STONE);
-            MapBuilder.buildFloatingIslandNatural(defaultWorld, cx, cy, cz, 9, Material.GRASS_BLOCK, Material.DIRT, Material.STONE);
-
-            // Open-air beds directly on island floor (NO lanterns, pedestals, or clutter so players can defend)
-            MapBuilder.placeBed(defaultWorld, rx - 6, cy + 1, cz, org.bukkit.block.BlockFace.EAST, Material.RED_BED);
-            MapBuilder.placeBed(defaultWorld, bx + 6, cy + 1, cz, org.bukkit.block.BlockFace.EAST, Material.BLUE_BED);
-
-            // Fortified Base Forge Shelters (7x7) housing Spawners, Shopkeeper, Upgrades NPC
-            MapBuilder.buildBedWarsBaseForge(defaultWorld, rx + 1, cy, cz - 3, Material.STONE_BRICKS, Material.DEEPSLATE_BRICKS, Material.RED_TERRACOTTA);
-            defaultWorld.getBlockAt(rx + 4, cy, cz).setType(Material.IRON_BLOCK, false);
-            defaultWorld.getBlockAt(rx + 5, cy, cz).setType(Material.GOLD_BLOCK, false);
-
-            MapBuilder.buildBedWarsBaseForge(defaultWorld, bx - 7, cy, cz - 3, Material.STONE_BRICKS, Material.DEEPSLATE_BRICKS, Material.BLUE_TERRACOTTA);
-            defaultWorld.getBlockAt(bx - 4, cy, cz).setType(Material.IRON_BLOCK, false);
-            defaultWorld.getBlockAt(bx - 5, cy, cz).setType(Material.GOLD_BLOCK, false);
-
-            // Contested Elevated Emerald Altar at Middle
-            MapBuilder.fillBox(defaultWorld, cx - 2, cy + 1, cz - 2, cx + 2, cy + 2, cz + 2, Material.STONE_BRICKS);
-            for (int s = 1; s <= 2; s++) {
-                defaultWorld.getBlockAt(cx, cy + s, cz - 3 + s).setType(Material.STONE_BRICK_STAIRS, false);
-                defaultWorld.getBlockAt(cx, cy + s, cz + 3 - s).setType(Material.STONE_BRICK_STAIRS, false);
-                defaultWorld.getBlockAt(cx - 3 + s, cy + s, cz).setType(Material.STONE_BRICK_STAIRS, false);
-                defaultWorld.getBlockAt(cx + 3 - s, cy + s, cz).setType(Material.STONE_BRICK_STAIRS, false);
-            }
-            defaultWorld.getBlockAt(cx, cy + 2, cz).setType(Material.EMERALD_BLOCK, false);
-
-            // Two Diamond Islands (North and South of Mid)
-            MapBuilder.buildFloatingIslandNatural(defaultWorld, cx, cy, cz - 25, 5, Material.GRASS_BLOCK, Material.DIRT, Material.STONE);
-            worldAt(defaultWorld, cx, cy, cz - 25, Material.DIAMOND_BLOCK);
-
-            MapBuilder.buildFloatingIslandNatural(defaultWorld, cx, cy, cz + 25, 5, Material.GRASS_BLOCK, Material.DIRT, Material.STONE);
-            worldAt(defaultWorld, cx, cy, cz + 25, Material.DIAMOND_BLOCK);
-
-            BedWarsTeam red = game.getTeam("RED");
-            if (red != null) {
-                red.setSpawnLocation(new Location(defaultWorld, rx + 4.5, cy + 1.2, cz + 0.5, -90f, 0f));
-                red.setBedLocation(new Location(defaultWorld, rx - 6, cy + 1, cz));
-                red.setBedFacing(org.bukkit.block.BlockFace.EAST);
-            }
-            BedWarsTeam blue = game.getTeam("BLUE");
-            if (blue != null) {
-                blue.setSpawnLocation(new Location(defaultWorld, bx - 3.5, cy + 1.2, cz + 0.5, 90f, 0f));
-                blue.setBedLocation(new Location(defaultWorld, bx + 6, cy + 1, cz));
-                blue.setBedFacing(org.bukkit.block.BlockFace.EAST);
-            }
-
-            // Base Spawners (Inside shelters)
-            game.addSpawner(new BedWarsSpawner(new Location(defaultWorld, rx + 4.5, cy + 1.2, cz + 0.5), BedWarsSpawner.SpawnerType.IRON));
-            game.addSpawner(new BedWarsSpawner(new Location(defaultWorld, rx + 4.5, cy + 1.2, cz + 0.5), BedWarsSpawner.SpawnerType.GOLD));
-            game.addSpawner(new BedWarsSpawner(new Location(defaultWorld, bx - 3.5, cy + 1.2, cz + 0.5), BedWarsSpawner.SpawnerType.IRON));
-            game.addSpawner(new BedWarsSpawner(new Location(defaultWorld, bx - 3.5, cy + 1.2, cz + 0.5), BedWarsSpawner.SpawnerType.GOLD));
-            // Middle Emerald Spawner (Elevated Altar)
-            game.addSpawner(new BedWarsSpawner(new Location(defaultWorld, cx + 0.5, cy + 3.2, cz + 0.5), BedWarsSpawner.SpawnerType.EMERALD));
-            // Side Diamond Spawners
-            game.addSpawner(new BedWarsSpawner(new Location(defaultWorld, cx + 0.5, cy + 1.2, cz - 25 + 0.5), BedWarsSpawner.SpawnerType.DIAMOND));
-            game.addSpawner(new BedWarsSpawner(new Location(defaultWorld, cx + 0.5, cy + 1.2, cz + 25 + 0.5), BedWarsSpawner.SpawnerType.DIAMOND));
 
             plugin.getGameManager().registerArena(game);
         }

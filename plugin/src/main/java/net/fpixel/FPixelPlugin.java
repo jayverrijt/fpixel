@@ -153,9 +153,6 @@ public class FPixelPlugin extends JavaPlugin {
         getCommand("testing").setExecutor(testingCmd);
         getCommand("testing").setTabCompleter(testingCmd);
 
-        ShopCommand shopCmd = new ShopCommand(this);
-        getCommand("shop").setExecutor(shopCmd);
-
         WebPassCommand webPassCmd = new WebPassCommand(this);
         getCommand("webpass").setExecutor(webPassCmd);
 

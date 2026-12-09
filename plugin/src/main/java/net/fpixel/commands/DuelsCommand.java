@@ -54,7 +54,7 @@ public class DuelsCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
 
-            ChatUtil.sendMessage(player, "§6Usage: §e/duel <player|bot> [skywars|bedwars|pvp|parkour|tnt|sumo|bridge|prophunt|murdermystery]");
+            ChatUtil.sendMessage(player, "§6Usage: §e/duel <player|bot> [skywars|pvp|parkour|tnt|sumo|bridge|prophunt|murdermystery]");
             return true;
         }
 
@@ -96,7 +96,6 @@ public class DuelsCommand implements CommandExecutor, TabCompleter {
     private String normalizeType(String raw) {
         return switch (raw.toUpperCase()) {
             case "SKYWARS", "SW" -> "SKYWARS";
-            case "BEDWARS", "BEDWARD", "BW" -> "BEDWARS";
             case "PVP", "NODEBUFF", "CLASSIC", "SWORD" -> "PVP";
             case "PARKOUR", "PK" -> "PARKOUR";
             case "TNT", "TNTRUN", "TR" -> "TNTRUN";
@@ -113,8 +112,6 @@ public class DuelsCommand implements CommandExecutor, TabCompleter {
 
         Component choices = Component.text(" ")
                 .append(createChoiceButton(targetName, "skywars", "§b§l[SKYWARS]"))
-                .append(Component.text(" "))
-                .append(createChoiceButton(targetName, "bedwars", "§c§l[BEDWARS]"))
                 .append(Component.text(" "))
                 .append(createChoiceButton(targetName, "pvp", "§4§l[PVP]"))
                 .append(Component.text(" "))
@@ -171,7 +168,7 @@ public class DuelsCommand implements CommandExecutor, TabCompleter {
             }
             return list;
         } else if (args.length == 2) {
-            return Arrays.asList("skywars", "bedwars", "pvp", "parkour", "tnt", "sumo", "bridge", "prophunt", "murdermystery");
+            return Arrays.asList("skywars", "pvp", "parkour", "tnt", "sumo", "bridge", "prophunt", "murdermystery");
         }
         return new ArrayList<>();
     }
