@@ -75,9 +75,15 @@ if [ ! -f "${SERVER_DIR}/paper.jar" ] || [ $(stat -c%s "${SERVER_DIR}/paper.jar"
   fi
 fi
 
-# Download/verify Geyser-Spigot.jar
-echo "Verifying latest Geyser-Spigot.jar..."
-curl -sSL "https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot" -o "${SERVER_DIR}/plugins/Geyser-Spigot.jar" || true
+# Download/update Geyser-Spigot.jar safely
+echo "Updating Geyser-Spigot.jar to latest build..."
+if curl -sSL "https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot" -o "${SERVER_DIR}/plugins/Geyser-Spigot.jar.tmp" && [ $(stat -c%s "${SERVER_DIR}/plugins/Geyser-Spigot.jar.tmp" 2>/dev/null || echo 0) -gt 5000000 ]; then
+  mv -f "${SERVER_DIR}/plugins/Geyser-Spigot.jar.tmp" "${SERVER_DIR}/plugins/Geyser-Spigot.jar"
+  echo "  -> Geyser-Spigot.jar updated successfully."
+else
+  rm -f "${SERVER_DIR}/plugins/Geyser-Spigot.jar.tmp"
+  echo "  -> Warning: Geyser download failed, keeping existing jar."
+fi
 
 # Ensure dual transport (both RakNet UDP 19132 and NetherNet WebRTC UDP 19133) is enabled in Geyser config
 if [ -f "${SERVER_DIR}/plugins/Geyser-Spigot/config.yml" ]; then
@@ -88,14 +94,15 @@ if [ -f "${SERVER_DIR}/plugins/Geyser-Spigot/config.yml" ]; then
   sed -i 's/assisted-joins: false/assisted-joins: true/' "${SERVER_DIR}/plugins/Geyser-Spigot/config.yml" || true
 fi
 
-# Check floodgate-spigot.jar
-if [ ! -f "${SERVER_DIR}/plugins/floodgate-spigot.jar" ]; then
-  if [ -f "/shared/fpixel/survival/plugins/floodgate.jar" ]; then
-    echo "Copying floodgate.jar from /shared/fpixel..."
+# Download/update floodgate-spigot.jar safely
+echo "Updating floodgate-spigot.jar to latest build..."
+if curl -sSL "https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot" -o "${SERVER_DIR}/plugins/floodgate-spigot.jar.tmp" && [ $(stat -c%s "${SERVER_DIR}/plugins/floodgate-spigot.jar.tmp" 2>/dev/null || echo 0) -gt 1000000 ]; then
+  mv -f "${SERVER_DIR}/plugins/floodgate-spigot.jar.tmp" "${SERVER_DIR}/plugins/floodgate-spigot.jar"
+  echo "  -> floodgate-spigot.jar updated successfully."
+else
+  rm -f "${SERVER_DIR}/plugins/floodgate-spigot.jar.tmp"
+  if [ ! -f "${SERVER_DIR}/plugins/floodgate-spigot.jar" ] && [ -f "/shared/fpixel/survival/plugins/floodgate.jar" ]; then
     cp "/shared/fpixel/survival/plugins/floodgate.jar" "${SERVER_DIR}/plugins/floodgate-spigot.jar"
-  else
-    echo "Downloading latest floodgate-spigot.jar..."
-    curl -sSL "https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot" -o "${SERVER_DIR}/plugins/floodgate-spigot.jar" || true
   fi
 fi
 
