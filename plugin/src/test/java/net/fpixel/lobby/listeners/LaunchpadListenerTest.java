@@ -89,4 +89,70 @@ class LaunchpadListenerTest {
                     "Launchpad at (" + lx + "," + lz + ") should launch outward from plaza");
         }
     }
+
+    @Test
+    void unrankedPlayerIsNotKickedByHubLaunchpadWhileAmigapower2018EasterEggKicks() throws Exception {
+        FPixelPlugin plugin = BukkitTestHarness.createStubPlugin();
+        World hubWorld = BukkitTestHarness.createWorld("world");
+
+        var unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        unsafeField.setAccessible(true);
+        sun.misc.Unsafe unsafe = (sun.misc.Unsafe) unsafeField.get(null);
+        LobbyManager lm = (LobbyManager) unsafe.allocateInstance(LobbyManager.class);
+        Field spawnField = LobbyManager.class.getDeclaredField("spawnLocation");
+        spawnField.setAccessible(true);
+        spawnField.set(lm, new Location(hubWorld, 0, 100, 0));
+
+        Field lmField = FPixelPlugin.class.getDeclaredField("lobbyManager");
+        lmField.setAccessible(true);
+        lmField.set(plugin, lm);
+
+        net.fpixel.core.watchdog.WatchdogManager watchdog = new net.fpixel.core.watchdog.WatchdogManager(plugin);
+        Field wdField = FPixelPlugin.class.getDeclaredField("watchdogManager");
+        wdField.setAccessible(true);
+        wdField.set(plugin, watchdog);
+
+        LaunchpadListener listener = new LaunchpadListener(plugin);
+
+        Block base = hubWorld.getBlockAt(0, 100, -15);
+        base.setType(Material.EMERALD_BLOCK);
+        Block plateProxy = BukkitTestHarness.proxy(Block.class, (m, args) -> switch (m.getName()) {
+            case "getType" -> Material.HEAVY_WEIGHTED_PRESSURE_PLATE;
+            case "getX" -> 0;
+            case "getY" -> 101;
+            case "getZ" -> -15;
+            case "getWorld" -> hubWorld;
+            case "getRelative" -> base;
+            default -> null;
+        });
+
+        final boolean[] memberKicked = {false};
+        UUID memberUuid = UUID.randomUUID();
+        Player normalMember = BukkitTestHarness.proxy(Player.class, (m, args) -> switch (m.getName()) {
+            case "getName" -> "RegularMember";
+            case "getUniqueId" -> memberUuid;
+            case "getWorld" -> hubWorld;
+            case "getLocation" -> new Location(hubWorld, 0.5, 101, -14.5);
+            case "kick" -> { memberKicked[0] = true; yield null; }
+            default -> null;
+        });
+
+        listener.onLaunchpad(new PlayerInteractEvent(normalMember, Action.PHYSICAL, null, plateProxy, BlockFace.UP));
+        assertFalse(memberKicked[0], "Regular unranked players must NOT be kicked by hub flight pads");
+        assertTrue(watchdog.hasLaunchpadGrace(normalMember), "Regular players must receive Watchdog launchpad grace");
+
+        final boolean[] amigaKicked = {false};
+        UUID amigaUuid = UUID.randomUUID();
+        Player amiga = BukkitTestHarness.proxy(Player.class, (m, args) -> switch (m.getName()) {
+            case "getName" -> "Amigapower2018";
+            case "getUniqueId" -> amigaUuid;
+            case "getWorld" -> hubWorld;
+            case "getLocation" -> new Location(hubWorld, 0.5, 101, -14.5);
+            case "kick" -> { amigaKicked[0] = true; yield null; }
+            default -> null;
+        });
+
+        listener.onLaunchpad(new PlayerInteractEvent(amiga, Action.PHYSICAL, null, plateProxy, BlockFace.UP));
+        assertTrue(amigaKicked[0], "Easter egg: Amigapower2018 must still be kicked by hub flight pads");
+    }
 }

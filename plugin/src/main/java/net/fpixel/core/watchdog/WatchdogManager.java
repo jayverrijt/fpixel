@@ -28,6 +28,7 @@ public class WatchdogManager {
     private final FPixelPlugin plugin;
     private final Map<UUID, Integer> trustScores = new ConcurrentHashMap<>();
     private final Map<UUID, String> clientBrands = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> launchpadGraceUntil = new ConcurrentHashMap<>();
     private final List<ViolationRecord> recentViolations = Collections.synchronizedList(new ArrayList<>());
     private final File logFile;
 
@@ -71,6 +72,18 @@ public class WatchdogManager {
         if (player == null) return;
         // Keep score in memory briefly in case of reconnect, but cleanup brand
         clientBrands.remove(player.getUniqueId());
+        launchpadGraceUntil.remove(player.getUniqueId());
+    }
+
+    public void grantLaunchpadGrace(Player player, long durationMs) {
+        if (player == null || durationMs <= 0) return;
+        launchpadGraceUntil.put(player.getUniqueId(), System.currentTimeMillis() + durationMs);
+    }
+
+    public boolean hasLaunchpadGrace(Player player) {
+        if (player == null) return false;
+        Long until = launchpadGraceUntil.get(player.getUniqueId());
+        return until != null && System.currentTimeMillis() < until;
     }
 
     public int getTrustScore(UUID uuid) {

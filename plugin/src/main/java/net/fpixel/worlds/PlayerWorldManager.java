@@ -387,6 +387,7 @@ public class PlayerWorldManager implements Listener {
             } else if (!"CREATIVE".equalsIgnoreCase(pw.getDefaultGameMode())) {
                 w.setDifficulty(Difficulty.NORMAL);
             }
+            configureWorldSpawnRules(pw, w);
 
             if (isNew) {
                 initializeSpecialWorld(pw, w);
@@ -511,6 +512,7 @@ public class PlayerWorldManager implements Listener {
         if (w != null) {
             w.setPVP(true);
             w.setDifficulty(Difficulty.NORMAL);
+            configureWorldSpawnRules(pw, w);
         }
         return w;
     }
@@ -532,8 +534,18 @@ public class PlayerWorldManager implements Listener {
         if (w != null) {
             w.setPVP(true);
             w.setDifficulty(Difficulty.NORMAL);
+            configureWorldSpawnRules(pw, w);
         }
         return w;
+    }
+
+    private void configureWorldSpawnRules(PlayerWorld pw, World w) {
+        if (pw == null || w == null) return;
+        String gm = pw.getDefaultGameMode();
+        if ("SURVIVAL".equalsIgnoreCase(gm) || "HARDCORE".equalsIgnoreCase(gm)) {
+            w.setGameRule(GameRule.DO_MOB_SPAWNING, true);
+            w.setSpawnFlags(w.getDifficulty() != Difficulty.PEACEFUL, true);
+        }
     }
 
     public void loadDimensions(PlayerWorld pw) {
@@ -966,6 +978,18 @@ public class PlayerWorldManager implements Listener {
     public boolean isPlayerWorld(World world) {
         if (world == null) return false;
         return getWorldFromWorldName(world.getName()) != null;
+    }
+
+    /**
+     * Returns true if the given Bukkit world belongs to a Survival or Hardcore PlayerWorld
+     * where natural mob and friendly animal spawning should be enabled.
+     */
+    public boolean isSurvivalWorld(World world) {
+        if (world == null) return false;
+        PlayerWorld pw = getWorldFromWorldName(world.getName());
+        if (pw == null) return false;
+        String gm = pw.getDefaultGameMode();
+        return "SURVIVAL".equalsIgnoreCase(gm) || "HARDCORE".equalsIgnoreCase(gm);
     }
 
     // -------------------------------------------------------------

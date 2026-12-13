@@ -1,6 +1,7 @@
 package net.fpixel.lobby.listeners;
 
 import net.fpixel.FPixelPlugin;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -71,6 +72,22 @@ public class LaunchpadListener implements Listener {
             player.playSound(loc, Sound.ENTITY_BAT_TAKEOFF, 1.0f, 1.4f);
             player.playSound(loc, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.0f, 1.0f);
             player.playSound(loc, Sound.ENTITY_ENDER_DRAGON_FLAP, 1.0f, 1.2f);
+
+            if (inHub && "Amigapower2018".equalsIgnoreCase(player.getName())) {
+                player.kick(Component.text(
+                        "§c§lHUB FLIGHT PAD EASTER EGG\n" +
+                        "§8━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                        "§eAmigapower2018 §7is betrapt op een Hub Flight Pad!\n" +
+                        "§7Mensen zonder rank worden niet meer gekickt...\n" +
+                        "§cBehalve jij, Amigapower2018!\n\n" +
+                        "§8━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                ));
+                return;
+            }
+
+            if (plugin.getWatchdogManager() != null) {
+                plugin.getWatchdogManager().grantLaunchpadGrace(player, 6000L);
+            }
         }
     }
 }

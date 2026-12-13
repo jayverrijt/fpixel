@@ -145,4 +145,50 @@ class WatchdogListenerTest {
         assertEquals(95, watchdog.getTrustScore(player),
                 "First speed flag should warn (-5 pts) rather than instant-kicking below 90");
     }
+
+    @Test
+    void launchpadGraceExemptsUnrankedPlayersFromSpeedAndFlyChecks() {
+        FPixelPlugin plugin = BukkitTestHarness.createStubPlugin();
+        WatchdogManager watchdog = new WatchdogManager(plugin);
+        WatchdogListener listener = new WatchdogListener(plugin, watchdog);
+
+        World world = BukkitTestHarness.createWorld("world");
+        Player member = withGameMode(BukkitTestHarness.createPlayer("MemberPlayer", UUID.randomUUID(), world), GameMode.ADVENTURE);
+
+        watchdog.grantLaunchpadGrace(member, 6000L);
+        listener.onMove(new PlayerMoveEvent(member, new Location(world, 0, 100, 0), new Location(world, 3.1, 101.2, 0)));
+
+        assertEquals(WatchdogManager.MAX_TRUST_SCORE, watchdog.getTrustScore(member),
+                "Hub launchpad grace must protect unranked players from Watchdog movement flags");
+    }
+
+    @Test
+    void tallEntityBoundingBoxReachDoesNotFalseFlag() {
+        FPixelPlugin plugin = BukkitTestHarness.createStubPlugin();
+        RecordingWatchdogManager watchdog = new RecordingWatchdogManager(plugin);
+        WatchdogListener listener = new WatchdogListener(plugin, watchdog);
+
+        World world = BukkitTestHarness.createWorld("world");
+        Player basePlayer = BukkitTestHarness.createPlayer("Amigapower2018", UUID.randomUUID(), world);
+        Player player = BukkitTestHarness.proxy(Player.class, (m, args) -> switch (m.getName()) {
+            case "getGameMode" -> GameMode.SURVIVAL;
+            case "getEyeLocation" -> new Location(world, 0.0, 100.62, 0.0);
+            default -> m.invoke(basePlayer, args);
+        });
+
+        // Player standing on a ledge hitting a tall mob (feet 5.0 blocks away, bounding box within 3.2 blocks)
+        org.bukkit.entity.LivingEntity tallMob = BukkitTestHarness.proxy(org.bukkit.entity.LivingEntity.class, (m, args) -> switch (m.getName()) {
+            case "getLocation" -> new Location(world, 3.0, 96.0, 0.0);
+            case "getBoundingBox" -> new org.bukkit.util.BoundingBox(2.5, 96.0, -0.5, 3.5, 99.0, 0.5);
+            default -> null;
+        });
+
+        var ds = BukkitTestHarness.proxy(org.bukkit.damage.DamageSource.class, (m, args) -> null);
+        var damageEvent = new org.bukkit.event.entity.EntityDamageByEntityEvent(
+                player, tallMob, org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK, ds, 5.0);
+        listener.onDamage(damageEvent);
+
+        assertTrue(watchdog.penalizedReasons.isEmpty(),
+                "Hitting a tall mob whose bounding box is within reach must not false-flag Watchdog");
+    }
 }

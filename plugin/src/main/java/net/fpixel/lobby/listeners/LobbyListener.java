@@ -454,11 +454,8 @@ public class LobbyListener implements Listener {
         if (plugin.getSurvivalManager() != null && plugin.getSurvivalManager().isSurvivalWorld(world)) {
             return;
         }
-        if (plugin.getPlayerWorldManager() != null && plugin.getPlayerWorldManager().isPlayerWorld(world)) {
-            var pw = plugin.getPlayerWorldManager().getWorld(world.getName());
-            if (pw != null && "SURVIVAL".equalsIgnoreCase(pw.getDefaultGameMode())) {
-                return;
-            }
+        if (plugin.getPlayerWorldManager() != null && plugin.getPlayerWorldManager().isSurvivalWorld(world)) {
+            return;
         }
 
         // Allow plugin-driven game spawns (e.g. Iron Golems/Silverfish in BedWars, Doom Dragon in SkyWars, NPC armor stands)
@@ -490,11 +487,8 @@ public class LobbyListener implements Listener {
         if (plugin.getSurvivalManager() != null && plugin.getSurvivalManager().isSurvivalWorld(world)) {
             return;
         }
-        if (plugin.getPlayerWorldManager() != null && plugin.getPlayerWorldManager().isPlayerWorld(world)) {
-            var pw = plugin.getPlayerWorldManager().getWorld(world.getName());
-            if (pw != null && "SURVIVAL".equalsIgnoreCase(pw.getDefaultGameMode())) {
-                return;
-            }
+        if (plugin.getPlayerWorldManager() != null && plugin.getPlayerWorldManager().isSurvivalWorld(world)) {
+            return;
         }
 
         // Allow BedWars shop iron golem / silverfish and SkyWars doom dragon
