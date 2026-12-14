@@ -1,5 +1,5 @@
 name: SmileyGaming27
-coins: 9629
+coins: 9879
 level: 1
 experience: 0
 visibility: ALL
@@ -18,7 +18,7 @@ stats:
     losses: 6
     streak: 0
   murdermystery:
-    wins: 12
+    wins: 13
   prophunt:
     wins: 3
 secrets:

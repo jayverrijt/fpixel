@@ -62,8 +62,8 @@ armor:
 - null
 offhand:
   ==: org.bukkit.inventory.ItemStack
-  schema_version: 1
   id: minecraft:air
+  schema_version: 1
   DataVersion: 5023
 enderchest:
 - null
@@ -95,7 +95,7 @@ enderchest:
 - null
 exp: 0.0
 level: 0
-health: 19.0
+health: 20.0
 food: 20
-saturation: 11.0
-gamemode: ADVENTURE
+saturation: 10.0
+gamemode: CREATIVE

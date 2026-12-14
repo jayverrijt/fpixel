@@ -146,4 +146,44 @@ class PlayerWorldAccessTest {
         assertEquals(hubWorld, respawnEvent.getRespawnLocation().getWorld(),
                 "Dying outside a PlayerWorld must never redirect respawn into a PlayerWorld");
     }
+
+    @Test
+    void friendlyAnimalsCanSpawnInSurvivalPlayerWorlds(@TempDir Path tempDir) throws Exception {
+        File serverDir = tempDir.toFile();
+        File dataFolder = new File(serverDir, "plugins/FPixelCore");
+        dataFolder.mkdirs();
+
+        File worldsJson = new File(dataFolder, "player_worlds.json");
+        try (FileWriter w = new FileWriter(worldsJson)) {
+            w.write("{\"AMIGA1\":{\"uid\":\"AMIGA1\",\"name\":\"Amiga Survival\",\"creatorName\":\"Amigapower2018\",\"defaultGameMode\":\"SURVIVAL\",\"cheatsEnabled\":false}}");
+        }
+
+        FPixelPlugin plugin = createIsolatedPlugin(dataFolder, serverDir);
+        PlayerWorldManager pwm = new PlayerWorldManager(plugin);
+        java.lang.reflect.Field pwmField = FPixelPlugin.class.getDeclaredField("playerWorldManager");
+        pwmField.setAccessible(true);
+        pwmField.set(plugin, pwm);
+
+        World survivalPlayerWorld = BukkitTestHarness.createWorld("player_worlds/AMIGA1");
+        assertTrue(pwm.isSurvivalWorld(survivalPlayerWorld),
+                "player_worlds/AMIGA1 must be recognized as a Survival world");
+
+        net.fpixel.lobby.listeners.LobbyListener lobbyListener = new net.fpixel.lobby.listeners.LobbyListener(plugin);
+        org.bukkit.entity.Cow cow = BukkitTestHarness.proxy(org.bukkit.entity.Cow.class, (m, args) -> switch (m.getName()) {
+            case "getWorld" -> survivalPlayerWorld;
+            case "getLocation" -> new Location(survivalPlayerWorld, 0, 64, 0);
+            default -> null;
+        });
+
+        var creatureEvent = new org.bukkit.event.entity.CreatureSpawnEvent(
+                cow, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL);
+        lobbyListener.onCreatureSpawn(creatureEvent);
+        assertFalse(creatureEvent.isCancelled(),
+                "Friendly animals (Cow) must NOT be cancelled in Amigapower2018's Survival PlayerWorld");
+
+        var entityEvent = new org.bukkit.event.entity.EntitySpawnEvent(cow);
+        lobbyListener.onEntitySpawn(entityEvent);
+        assertFalse(entityEvent.isCancelled(),
+                "EntitySpawnEvent for friendly animals must NOT be cancelled in Survival PlayerWorld");
+    }
 }

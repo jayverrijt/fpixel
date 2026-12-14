@@ -200,8 +200,14 @@ public class WatchdogListener implements Listener {
             maxAllowedSpeed += 0.40;
         }
 
-        boolean inVelocityGrace = now - lastVelocityTime.getOrDefault(uid, 0L) < VELOCITY_GRACE_MS;
-        if (!inVelocityGrace && horizontalDist > maxAllowedSpeed && from.getY() <= to.getY()) {
+        boolean inVelocityGrace = (now - lastVelocityTime.getOrDefault(uid, 0L) < VELOCITY_GRACE_MS)
+                || watchdog.hasLaunchpadGrace(player);
+        if (inVelocityGrace) {
+            airTicks.put(uid, 0);
+            return;
+        }
+
+        if (horizontalDist > maxAllowedSpeed && from.getY() <= to.getY()) {
             if (plugin.getScuffedModeManager() != null && plugin.getScuffedModeManager().isEnabled()
                     && plugin.getGameManager() != null && plugin.getGameManager().getPlayerArena(player) != null) {
                 return;
@@ -304,14 +310,32 @@ public class WatchdogListener implements Listener {
         if (!(target instanceof LivingEntity)) return;
         if (player.getGameMode() == GameMode.CREATIVE) return;
 
-        double distance = player.getEyeLocation().distance(target.getLocation());
+        Location eye = player.getEyeLocation();
+        if (eye == null) eye = player.getLocation();
+        if (eye == null || target.getLocation() == null) return;
+        double distance = getDistanceToTarget(eye, target);
         // Max vanilla Java reach is ~3.0 - 3.5 blocks. Bedrock Edition has native reach up to 5.5 - 6.0 blocks with touch controls
         boolean isBedrock = (plugin.getBedrockManager() != null && plugin.getBedrockManager().isBedrock(player))
                 || player.getName().startsWith(".");
         double maxAllowedReach = isBedrock ? 6.50 : 4.60;
         if (distance > maxAllowedReach) {
-            watchdog.penalize(player, 15, "Onmogelijke aanvalsafstand / Reach Hack (" + String.format("%.2f", distance) + " blocks)");
+            watchdog.penalize(player, 5, "Onmogelijke aanvalsafstand / Reach Hack (" + String.format("%.2f", distance) + " blocks)");
         }
+    }
+
+    private double getDistanceToTarget(Location eye, Entity target) {
+        try {
+            var box = target.getBoundingBox();
+            if (box != null) {
+                double cx = Math.max(box.getMinX(), Math.min(eye.getX(), box.getMaxX()));
+                double cy = Math.max(box.getMinY(), Math.min(eye.getY(), box.getMaxY()));
+                double cz = Math.max(box.getMinZ(), Math.min(eye.getZ(), box.getMaxZ()));
+                return Math.sqrt(Math.pow(eye.getX() - cx, 2) + Math.pow(eye.getY() - cy, 2) + Math.pow(eye.getZ() - cz, 2));
+            }
+        } catch (Throwable ignored) {
+            // Fallback for mocked entities in tests
+        }
+        return eye.distance(target.getLocation());
     }
 
     /**
@@ -327,12 +351,12 @@ public class WatchdogListener implements Listener {
         long last = lastBreakTime.getOrDefault(uid, 0L);
         lastBreakTime.put(uid, now);
 
-        // Detect multiple block breaks in less than 40ms (impossible without Nuker/FastBreak)
+        // Detect implausible rapid block breaks (allows Efficiency V / Haste II insta-mine packet batching)
         if (now - last < 40) {
             int count = breakCount.getOrDefault(uid, 0) + 1;
             breakCount.put(uid, count);
-            if (count > 4) {
-                watchdog.penalize(player, 20, "Te snel blokken breken / FastBreak Nuker Hack (" + count + " blocks in <50ms)");
+            if (count > 10) {
+                watchdog.penalize(player, 5, "Te snel blokken breken / FastBreak Nuker Hack (" + count + " blocks in <50ms)");
                 breakCount.put(uid, 0);
             }
         } else {

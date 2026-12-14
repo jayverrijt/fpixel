@@ -1,23 +1,45 @@
 {
-  "ORIGIN1": {
-    "uid": "ORIGIN1",
-    "name": "Survival SMP (Origineel)",
-    "creatorName": "Jay_V0",
-    "createdAt": 1731522000000,
+  "WTDO4GT": {
+    "uid": "WTDO4GT",
+    "name": "Survival V2 (bij elkaar wonen)",
+    "creatorName": "Amigapower2018",
+    "createdAt": 1797186016733,
     "cheatsEnabled": false,
-    "seed": 0,
+    "seed": 67676969,
     "difficulty": "NORMAL",
     "defaultGameMode": "SURVIVAL",
-    "isPrimarySmp": true,
+    "isPrimarySmp": false,
     "generatorType": "NORMAL",
-    "publicWorld": true,
+    "publicWorld": false,
     "sharedPlayers": {
-      ".minnieheks": true,
-      "amigapower2018": true
+      ".minnieheks": false,
+      "smileygaming27": false,
+      "jay_v0": false
     },
     "installedModifiers": [],
     "locked": false,
-    "initialized": false
+    "initialized": true
+  },
+  "SMP01": {
+    "uid": "SMP01",
+    "name": "Survival SMP (Origineel)",
+    "creatorName": "Jay_V0",
+    "createdAt": 1797187100039,
+    "cheatsEnabled": true,
+    "seed": 0,
+    "difficulty": "NORMAL",
+    "defaultGameMode": "SURVIVAL",
+    "isPrimarySmp": false,
+    "generatorType": "NORMAL",
+    "publicWorld": false,
+    "sharedPlayers": {
+      "smileygaming27": true,
+      "amigapower2018": true,
+      "minieheks": true
+    },
+    "installedModifiers": [],
+    "locked": false,
+    "initialized": true
   },
   "AMIGAPOWER2018_SKYBLOCK_7536": {
     "uid": "AMIGAPOWER2018_SKYBLOCK_7536",

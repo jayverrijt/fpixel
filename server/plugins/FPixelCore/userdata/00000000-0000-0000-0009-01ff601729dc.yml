@@ -1,5 +1,5 @@
 name: .minnieheks
-coins: 5085
+coins: 5185
 level: 1
 experience: 0
 visibility: ALL
@@ -18,7 +18,7 @@ stats:
     losses: 4
     streak: 0
   murdermystery:
-    wins: 14
+    wins: 15
   prophunt:
     wins: 2
 secrets:
