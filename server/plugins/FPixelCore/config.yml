@@ -18,3 +18,5 @@ security:
   enforce-hostname: true
   allowed-hosts:
   - mc.fpixel.nl
+  - fpixel.nl
+  - fpixel-minecraft

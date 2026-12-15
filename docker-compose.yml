@@ -8,11 +8,6 @@ services:
     restart: unless-stopped
     stdin_open: true
     tty: true
-    ports:
-      - "25565:25565/tcp"
-      - "19132:19132/tcp"
-      - "19132:19132/udp"
-      - "19133:19133/udp"
     volumes:
       - ./server:/data
       - /shared/fpixel:/shared/fpixel:ro
@@ -23,6 +18,7 @@ services:
     networks:
       - fpixel-net
       - docker_web-network
+      - fpixel_net
 
   fpixel-web:
     build:
@@ -49,4 +45,6 @@ networks:
   fpixel-net:
     driver: bridge
   docker_web-network:
+    external: true
+  fpixel_net:
     external: true

@@ -111,9 +111,9 @@ proxies:
     online-mode: true
   proxy-protocol: false
   velocity:
-    enabled: false
+    enabled: true
     online-mode: true
-    secret: ''
+    secret: a0f82e759a6a97dd4460b9faec25e947776d837f8996780652909aaccfdcea25
 scoreboards:
   save-empty-scoreboard-teams: true
   track-plugin-scoreboards: false
