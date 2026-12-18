@@ -6,6 +6,7 @@ services:
     container_name: fpixel-minecraft
     stop_grace_period: 60s
     restart: unless-stopped
+    mem_limit: 4200m
     stdin_open: true
     tty: true
     volumes:
@@ -13,8 +14,8 @@ services:
       - /shared/fpixel:/shared/fpixel:ro
       - /home/jayv/fpixel-af2727b702412a9bbd1b5ac3af6817f9107ac91b:/home/jayv/fpixel-af2727b702412a9bbd1b5ac3af6817f9107ac91b:ro
     environment:
-      - JAVA_MEMORY=12G
-      - JAVA_INIT_MEMORY=4G
+      - JAVA_MEMORY=3584M
+      - JAVA_INIT_MEMORY=2G
     networks:
       - fpixel-net
       - docker_web-network

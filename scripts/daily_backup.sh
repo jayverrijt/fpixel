@@ -13,7 +13,7 @@ if [ ! -d "${REPO_DIR}" ] && [ -d "/Users/jayv/Projects/Fpixel2" ]; then
     REPO_DIR="/Users/jayv/Projects/Fpixel2"
 fi
 
-WORKTREE_DIR="${WORKTREE_DIR:-/tmp/fpixel_daily_backup_worktree}"
+WORKTREE_DIR="${WORKTREE_DIR:-/home/jayv/.cache/fpixel_daily_backup_worktree}"
 CONTAINER_NAME="${CONTAINER_NAME:-fpixel-minecraft}"
 BRANCH_NAME="daily_backups"
 REMOTE_NAME="origin"
@@ -55,6 +55,18 @@ EOF
     # Ensure all server data files are readable by backup script
     docker exec "${CONTAINER_NAME}" chmod -R a+rX /data 2>/dev/null || true
 fi
+
+cleanup_worktree() {
+    if [ -n "${WORKTREE_DIR:-}" ]; then
+        rm -rf "${WORKTREE_DIR}" 2>/dev/null || true
+    fi
+    if [ -n "${REPO_DIR:-}" ] && [ -d "${REPO_DIR}" ]; then
+        git -C "${REPO_DIR}" worktree prune 2>/dev/null || true
+    fi
+}
+trap cleanup_worktree EXIT
+
+mkdir -p "$(dirname "${WORKTREE_DIR}")"
 
 # 2. Prepare isolated git worktree
 cd "${REPO_DIR}"
