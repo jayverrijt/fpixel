@@ -1,61 +1,13 @@
 inventory:
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:copper_sword
-  count: 1
-  components:
-    minecraft:damage: '121'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:bundle
-  count: 1
+  id: minecraft:iron_ingot
+  count: 58
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:stick
-  count: 4
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:porkchop
-  count: 1
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:rotten_flesh
-  count: 2
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:iron_pickaxe
-  count: 1
-  components:
-    minecraft:damage: '14'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:stone_pickaxe
-  count: 1
-  components:
-    minecraft:damage: '49'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:iron_axe
-  count: 1
-  components:
-    minecraft:damage: '65'
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:spruce_log
-  count: 9
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:wheat_seeds
-  count: 1
+  count: 3
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -64,79 +16,87 @@ inventory:
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:spruce_sapling
+  id: minecraft:bucket
   count: 1
   schema_version: 1
-- null
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:cobblestone
+  id: minecraft:white_wool
   count: 3
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:iron_ingot
-  count: 10
+  id: minecraft:wheat_seeds
+  count: 25
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:andesite
-  count: 2
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:lapis_lazuli
-  count: 14
-  schema_version: 1
-- null
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:redstone
-  count: 14
-  schema_version: 1
-- null
-- null
-- null
-- null
-- null
-- null
-- null
-- null
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:crafting_table
+  id: minecraft:iron_shovel
   count: 1
+  components:
+    minecraft:damage: '173'
   schema_version: 1
-- null
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:oak_boat
+  id: minecraft:shears
   count: 1
+  components:
+    minecraft:damage: '4'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:bone_meal
-  count: 2
-  schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:white_bed
+  id: minecraft:iron_hoe
   count: 1
+  components:
+    minecraft:damage: '1'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
-  id: minecraft:water_bucket
-  count: 1
+  id: minecraft:sand
+  count: 17
   schema_version: 1
 - null
 - null
 - null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- null
+- ==: org.bukkit.inventory.ItemStack
+  DataVersion: 5023
+  id: minecraft:iron_shovel
+  count: 1
+  components:
+    minecraft:damage: '213'
+  schema_version: 1
+- ==: org.bukkit.inventory.ItemStack
+  DataVersion: 5023
+  id: minecraft:sand
+  count: 64
+  schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:iron_boots
   count: 1
   components:
-    minecraft:damage: '45'
+    minecraft:damage: '96'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -144,28 +104,22 @@ inventory:
   count: 1
   components:
     minecraft:enchantments: '{"minecraft:unbreaking":2}'
-    minecraft:damage: '39'
+    minecraft:damage: '81'
   schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:iron_chestplate
-  count: 1
-  components:
-    minecraft:damage: '50'
-  schema_version: 1
+- null
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:iron_helmet
   count: 1
   components:
-    minecraft:damage: '50'
+    minecraft:damage: '101'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:shield
   count: 1
   components:
-    minecraft:damage: '90'
+    minecraft:damage: '206'
   schema_version: 1
 - null
 - null
@@ -175,7 +129,7 @@ armor:
   id: minecraft:iron_boots
   count: 1
   components:
-    minecraft:damage: '45'
+    minecraft:damage: '96'
   schema_version: 1
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -183,21 +137,15 @@ armor:
   count: 1
   components:
     minecraft:enchantments: '{"minecraft:unbreaking":2}'
-    minecraft:damage: '39'
+    minecraft:damage: '81'
   schema_version: 1
-- ==: org.bukkit.inventory.ItemStack
-  DataVersion: 5023
-  id: minecraft:iron_chestplate
-  count: 1
-  components:
-    minecraft:damage: '50'
-  schema_version: 1
+- null
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:iron_helmet
   count: 1
   components:
-    minecraft:damage: '50'
+    minecraft:damage: '101'
   schema_version: 1
 offhand:
   ==: org.bukkit.inventory.ItemStack
@@ -205,7 +153,7 @@ offhand:
   id: minecraft:shield
   count: 1
   components:
-    minecraft:damage: '90'
+    minecraft:damage: '206'
   schema_version: 1
 enderchest:
 - null
@@ -235,9 +183,9 @@ enderchest:
 - null
 - null
 - null
-exp: 0.5217391
-level: 8
-health: 1.467000961303711
-food: 16
-saturation: 4.4
-gamemode: SURVIVAL
+exp: 0.14285715
+level: 0
+health: 20.0
+food: 20
+saturation: 13.0
+gamemode: ADVENTURE
