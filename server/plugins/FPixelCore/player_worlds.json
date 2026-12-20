@@ -12,9 +12,10 @@
     "generatorType": "NORMAL",
     "publicWorld": false,
     "sharedPlayers": {
-      ".minnieheks": false,
       "smileygaming27": false,
-      "jay_v0": false
+      "jay_v0": false,
+      "minnieheks": false,
+      "00000000-0000-0000-0009-01ff601729dc": false
     },
     "installedModifiers": [],
     "locked": false,
@@ -35,7 +36,8 @@
     "sharedPlayers": {
       "smileygaming27": true,
       "amigapower2018": true,
-      "minieheks": true
+      "minnieheks": true,
+      "00000000-0000-0000-0009-01ff601729dc": true
     },
     "installedModifiers": [],
     "locked": false,
@@ -43,7 +45,7 @@
   },
   "AMIGAPOWER2018_SKYBLOCK_7536": {
     "uid": "AMIGAPOWER2018_SKYBLOCK_7536",
-    "name": "Amigapower2018\u0027s Skyblock",
+    "name": "Amigapower2018's Skyblock",
     "creatorUuid": "2bf5868b-5810-305c-939b-022744b0e1ad",
     "creatorName": "Amigapower2018",
     "createdAt": 1795957437537,
@@ -61,7 +63,7 @@
   },
   "AMIGAPOWER2018_ONEBLOCK_2856": {
     "uid": "AMIGAPOWER2018_ONEBLOCK_2856",
-    "name": "Amigapower2018\u0027s Oneblock",
+    "name": "Amigapower2018's Oneblock",
     "creatorUuid": "2bf5868b-5810-305c-939b-022744b0e1ad",
     "creatorName": "Amigapower2018",
     "createdAt": 1795957552856,

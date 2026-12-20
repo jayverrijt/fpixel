@@ -1,0 +1,100 @@
+{
+  "WTDO4GT": {
+    "uid": "WTDO4GT",
+    "name": "Survival V2 (bij elkaar wonen)",
+    "creatorName": "Amigapower2018",
+    "createdAt": 1797186016733,
+    "cheatsEnabled": false,
+    "seed": 67676969,
+    "difficulty": "NORMAL",
+    "defaultGameMode": "SURVIVAL",
+    "isPrimarySmp": false,
+    "generatorType": "NORMAL",
+    "publicWorld": false,
+    "sharedPlayers": {
+      ".minnieheks": false,
+      "smileygaming27": false,
+      "jay_v0": false
+    },
+    "installedModifiers": [],
+    "locked": false,
+    "initialized": true
+  },
+  "SMP01": {
+    "uid": "SMP01",
+    "name": "Survival SMP (Origineel)",
+    "creatorName": "Jay_V0",
+    "createdAt": 1797187100039,
+    "cheatsEnabled": true,
+    "seed": 0,
+    "difficulty": "NORMAL",
+    "defaultGameMode": "SURVIVAL",
+    "isPrimarySmp": false,
+    "generatorType": "NORMAL",
+    "publicWorld": false,
+    "sharedPlayers": {
+      "smileygaming27": true,
+      "amigapower2018": true,
+      "minieheks": true
+    },
+    "installedModifiers": [],
+    "locked": false,
+    "initialized": true
+  },
+  "AMIGAPOWER2018_SKYBLOCK_7536": {
+    "uid": "AMIGAPOWER2018_SKYBLOCK_7536",
+    "name": "Amigapower2018\u0027s Skyblock",
+    "creatorUuid": "2bf5868b-5810-305c-939b-022744b0e1ad",
+    "creatorName": "Amigapower2018",
+    "createdAt": 1795957437537,
+    "cheatsEnabled": false,
+    "seed": 1158022442446584549,
+    "difficulty": "NORMAL",
+    "defaultGameMode": "SURVIVAL",
+    "isPrimarySmp": false,
+    "generatorType": "SKYBLOCK",
+    "publicWorld": false,
+    "sharedPlayers": {},
+    "installedModifiers": [],
+    "locked": false,
+    "initialized": true
+  },
+  "AMIGAPOWER2018_ONEBLOCK_2856": {
+    "uid": "AMIGAPOWER2018_ONEBLOCK_2856",
+    "name": "Amigapower2018\u0027s Oneblock",
+    "creatorUuid": "2bf5868b-5810-305c-939b-022744b0e1ad",
+    "creatorName": "Amigapower2018",
+    "createdAt": 1795957552856,
+    "cheatsEnabled": false,
+    "seed": 5305983029195684131,
+    "difficulty": "NORMAL",
+    "defaultGameMode": "SURVIVAL",
+    "isPrimarySmp": false,
+    "generatorType": "ONEBLOCK",
+    "publicWorld": false,
+    "sharedPlayers": {},
+    "installedModifiers": [],
+    "locked": false,
+    "initialized": true
+  },
+  "WP60V6B": {
+    "uid": "WP60V6B",
+    "name": "Creative wereld",
+    "creatorName": "Jay_V0",
+    "createdAt": 1794595300896,
+    "cheatsEnabled": true,
+    "seed": 0,
+    "difficulty": "NORMAL",
+    "defaultGameMode": "SURVIVAL",
+    "isPrimarySmp": false,
+    "generatorType": "NORMAL",
+    "publicWorld": true,
+    "sharedPlayers": {},
+    "installedModifiers": [
+      "fpixel-fill-command",
+      "fpixel-fill"
+    ],
+    "locked": false,
+    "initialized": true
+  }
+}

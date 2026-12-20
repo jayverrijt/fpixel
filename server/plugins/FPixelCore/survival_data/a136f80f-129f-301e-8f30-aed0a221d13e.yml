@@ -1,34 +1,42 @@
 location:
   world: survival
-  x: 370.44247107878647
-  y: -50.0
-  z: -736.7694170164633
-  yaw: -51.687912
-  pitch: -28.028858
-level: 55
-exp: 0.7698176
+  x: 378.2244849679143
+  y: -31.978639224904654
+  z: -738.3139925191622
+  yaw: -170.29004
+  pitch: 35.04361
+level: 56
+exp: 0.064822346
 health: 20.0
 food: 20
 inventory:
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:compass
-  count: 1
+  count: 2
   components:
     minecraft:lore: '[{color:"gray",text:"Click to teleport to an alive player."}]'
     minecraft:custom_name: '{extra:[{bold:1b,color:"green",text:"Teleporter "},{color:"gray",text:"(Right
       Click)"}],text:""}'
   schema_version: 1
 - null
-- null
-- null
+- ==: org.bukkit.inventory.ItemStack
+  DataVersion: 5023
+  id: minecraft:obsidian
+  count: 1
+  schema_version: 1
+- ==: org.bukkit.inventory.ItemStack
+  DataVersion: 5023
+  id: minecraft:flint_and_steel
+  count: 1
+  schema_version: 1
 - null
 - null
 - null
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
   id: minecraft:paper
-  count: 1
+  count: 2
   components:
     minecraft:lore: '[{color:"gray",text:"Click to queue for another match."}]'
     minecraft:custom_name: '{extra:[{bold:1b,color:"aqua",text:"Play Again "},{color:"gray",text:"(Right
@@ -84,8 +92,8 @@ armor:
 - null
 offhand:
   ==: org.bukkit.inventory.ItemStack
-  schema_version: 1
   DataVersion: 5023
+  schema_version: 1
   id: minecraft:air
 enderchest:
 - null

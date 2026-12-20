@@ -1,14 +1,3 @@
-location:
-  world: survival
-  x: -954.9193029475581
-  y: 58.0
-  z: -147.61376972200432
-  yaw: -101.02026
-  pitch: 10.214781
-level: 72
-exp: 0.07390132
-health: 20.0
-food: 20
 inventory:
 - ==: org.bukkit.inventory.ItemStack
   DataVersion: 5023
@@ -323,3 +312,9 @@ enderchest:
 - null
 - null
 - null
+exp: 0.07390132
+level: 72
+health: 20.0
+food: 20
+saturation: 5.0
+gamemode: SURVIVAL
